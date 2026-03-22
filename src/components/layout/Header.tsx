@@ -5,6 +5,7 @@ import { useSession, signOut } from 'next-auth/react'
 import { useTranslations, useLocale } from 'next-intl'
 import { Heart, PlusCircle, Menu, X, LogOut } from 'lucide-react'
 import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { getInitials } from '@/lib/utils'
 
 export function Header() {
@@ -13,6 +14,7 @@ export function Header() {
   const router = useRouter()
   const locale = useLocale()
   const t = useTranslations('nav')
+  const searchParams = useSearchParams()
   const [menuOpen, setMenuOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
 
@@ -71,10 +73,10 @@ export function Header() {
             style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', marginLeft: '0.5rem' }}
             className="hidden-mobile"
           >
-            <NavLink href="/casos" active={pathname.startsWith('/casos')}>
+            <NavLink href="/casos" active={pathname.startsWith('/casos') && searchParams.get('filter') !== 'resolved'}>
               {t('cases')}
             </NavLink>
-            <NavLink href="/casos?filter=resolved" active={false}>
+            <NavLink href="/casos?filter=resolved" active={pathname.startsWith('/casos') && searchParams.get('filter') === 'resolved'}>
               {t('resolved')}
             </NavLink>
             <NavLink href="/asesores" active={pathname.startsWith('/asesores')}>
