@@ -28,8 +28,5 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# Trigger.dev
-.trigger/
-
 # Developer tools (Claude skills, not app code)
 skills/

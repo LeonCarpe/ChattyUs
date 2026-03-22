@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const user = await getUserByUsername(username);
   if (!user) return { title: "Profile not found" };
   return {
-    title: `${(user.name as string | null) ?? user.username} – My Between Us`,
+    title: `${(user.name as string | null) ?? user.username} – Between Us App`,
   };
 }
 

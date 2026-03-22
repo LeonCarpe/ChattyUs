@@ -62,7 +62,7 @@ export function Header() {
                 letterSpacing: '-0.02em',
               }}
             >
-              My Between Us
+              Between Us App
             </span>
           </Link>
 

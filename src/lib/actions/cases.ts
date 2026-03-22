@@ -7,7 +7,6 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getLocale } from 'next-intl/server'
-import { scheduleFollowup } from '@/trigger/followup-reminder'
 import type { CaseCategory, CaseStatus, CaseWithAuthor, Locale } from '@/types'
 
 const createCaseSchema = z.object({
@@ -52,16 +51,6 @@ export async function createCase(formData: FormData | Record<string, unknown>) {
     RETURNING id
   `
   const caseId = rows[0].id as string
-
-  try {
-    await scheduleFollowup({
-      caseId,
-      userId:       session.user.id,
-      scheduledFor: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-    })
-  } catch {
-    console.warn('Follow-up scheduling skipped (Trigger.dev not configured)')
-  }
 
   revalidatePath(`/${locale}/casos`)
   redirect(`/${locale}/casos/${caseId}`)

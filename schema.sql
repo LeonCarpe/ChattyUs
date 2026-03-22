@@ -1,4 +1,4 @@
--- My Between Us – Neon PostgreSQL schema
+-- Between Us App – Neon PostgreSQL schema
 -- Run in the Neon Console SQL Editor (https://console.neon.tech)
 
 -- ── Enums ────────────────────────────────────────────────────────────────────

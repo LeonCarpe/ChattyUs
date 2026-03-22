@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("case");
-  return { title: `${t("newTitle")} – My Between Us` };
+  return { title: `${t("newTitle")} – Between Us App` };
 }
 
 export default async function NuevoCasoPage() {

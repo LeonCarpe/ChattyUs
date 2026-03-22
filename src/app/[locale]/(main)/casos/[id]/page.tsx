@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const caso = await getCaseById(id);
   if (!caso) return { title: "Case not found" };
   return {
-    title: `${caso.title} – My Between Us`,
+    title: `${caso.title} – Between Us App`,
     description: caso.context.slice(0, 160),
   };
 }

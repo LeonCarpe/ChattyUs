@@ -36,7 +36,7 @@ export function Footer() {
             }}
           >
             <Heart size={14} color="var(--color-primary)" fill="var(--color-primary)" />
-            <span>My Between Us</span>
+            <span>Between Us App</span>
           </div>
 
           <nav
@@ -74,7 +74,7 @@ export function Footer() {
               marginTop: "0.25rem",
             }}
           >
-            © {new Date().getFullYear()} My Between Us
+            © {new Date().getFullYear()} Between Us App
           </p>
         </div>
       </div>

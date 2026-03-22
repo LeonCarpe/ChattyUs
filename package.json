@@ -1,5 +1,5 @@
 {
-  "name": "my-between-us",
+  "name": "between-us-app",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,8 +12,6 @@
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
     "@neondatabase/serverless": "^0.10.4",
-    "@trigger.dev/nextjs": "^3.3.12",
-    "@trigger.dev/sdk": "^3.3.12",
     "bcryptjs": "^2.4.3",
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",

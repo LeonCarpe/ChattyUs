@@ -5,7 +5,7 @@ import type { Metadata } from 'next'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('auth')
-  return { title: `${t('createAccount')} – My Between Us` }
+  return { title: `${t('createAccount')} – Between Us App` }
 }
 
 export default async function SignupPage() {

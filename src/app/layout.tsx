@@ -5,14 +5,14 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: {
-    default:  'My Between Us – Relationship decisions with clarity',
-    template: '%s | My Between Us',
+    default:  'Between Us App – Relationship decisions with clarity',
+    template: '%s | Between Us App',
   },
   description:
     'Relationship decision platform. Share your dilemma, receive structured advice, and learn which decisions work best.',
   openGraph: {
     type:     'website',
-    siteName: 'My Between Us',
+    siteName: 'Between Us App',
   },
 }
 

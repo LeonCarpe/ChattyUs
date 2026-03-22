@@ -21,7 +21,7 @@ async function getTopAdvisors() {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("advisors");
-  return { title: `${t("title")} – My Between Us` };
+  return { title: `${t("title")} – Between Us App` };
 }
 
 export default async function AsesoresPage() {
