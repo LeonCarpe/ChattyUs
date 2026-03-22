@@ -3,6 +3,17 @@
 -- Run in Neon SQL Editor: https://console.neon.tech
 -- ─────────────────────────────────────────────
 
+-- ── AI Advisor Bot user (required for /api/cron/ai-respond) ─────────────────
+
+INSERT INTO users (id, email, name, username, bio) VALUES
+  ('ai-bot', 'ai@betweenus.app', 'Between Us IA', 'betweenusai',
+   'Asistente de IA. Doy un primer consejo mientras la comunidad responde. / AI assistant providing an initial response while the community weighs in.')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO user_reputations (user_id, advice_count)
+VALUES ('ai-bot', 0)
+ON CONFLICT (user_id) DO NOTHING;
+
 -- ── Test Users (passwords are bcrypt of "password123") ──────────────────────
 
 INSERT INTO users (id, email, name, username, bio, password_hash) VALUES
