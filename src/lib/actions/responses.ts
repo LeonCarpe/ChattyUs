@@ -6,6 +6,7 @@ import { sql } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { computeQualityScore } from '@/lib/ranking'
+import { moderateText } from '@/lib/moderation'
 
 const submitResponseSchema = z.object({
   caseId:         z.string(),
@@ -15,10 +16,8 @@ const submitResponseSchema = z.object({
 })
 
 const rateResponseSchema = z.object({
-  responseId:  z.string(),
-  helpfulness: z.number().int().min(1).max(5),
-  clarity:     z.number().int().min(1).max(5),
-  relevance:   z.number().int().min(1).max(5),
+  responseId: z.string(),
+  rating:     z.number().int().min(1).max(5),
 })
 
 export async function submitResponse(data: {
@@ -46,6 +45,12 @@ export async function submitResponse(data: {
     SELECT id FROM responses WHERE case_id = ${validated.caseId} AND author_id = ${userId} LIMIT 1
   `
   if (dup.length > 0) throw new Error('Ya respondiste a este caso')
+
+  const modError = moderateText({
+    reasoning: validated.reasoning,
+    ...(validated.pastExperience ? { pastExperience: validated.pastExperience } : {}),
+  })
+  if (modError) throw new Error(modError)
 
   const repRows = await sql`SELECT success_rate FROM user_reputations WHERE user_id = ${userId} LIMIT 1`
   const successRate = (repRows[0]?.success_rate as number) ?? 0
@@ -81,10 +86,8 @@ export async function submitResponse(data: {
 }
 
 export async function rateResponse(data: {
-  responseId:  string
-  helpfulness: number
-  clarity:     number
-  relevance:   number
+  responseId: string
+  rating:     number
 }) {
   const session = await getServerSession(authOptions)
   if (!session?.user?.id) throw new Error('No autenticado')
@@ -105,9 +108,8 @@ export async function rateResponse(data: {
   if (response.case_author_id !== userId)
     throw new Error('Solo el autor del caso puede calificar respuestas')
 
-  const creatorRating = (validated.helpfulness + validated.clarity + validated.relevance) / 3
   const newScore = computeQualityScore({
-    creatorRating,
+    creatorRating:      validated.rating,
     communityVoteCount: 0,
     advisorSuccessRate: 0,
     reasoningLength:    (response.reasoning as string).length,
@@ -117,10 +119,7 @@ export async function rateResponse(data: {
 
   await sql`
     UPDATE responses
-    SET helpfulness    = ${validated.helpfulness},
-        clarity        = ${validated.clarity},
-        relevance      = ${validated.relevance},
-        creator_rating = ${creatorRating},
+    SET creator_rating = ${validated.rating},
         quality_score  = ${newScore},
         updated_at     = now()
     WHERE id = ${validated.responseId}

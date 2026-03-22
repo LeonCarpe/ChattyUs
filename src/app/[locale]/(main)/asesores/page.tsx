@@ -2,18 +2,22 @@ import Image from "next/image";
 import { sql } from "@/lib/db";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/navigation";
-import { getInitials, formatSuccessRate } from "@/lib/utils";
+import { getInitials } from "@/lib/utils";
 import type { CaseCategory } from "@/types";
 import type { Metadata } from "next";
 
 async function getTopAdvisors() {
   const rows = await sql`
     SELECT u.id, u.username, u.name, u.image_url,
-           rep.advice_count, rep.total_outcomes, rep.success_rate, rep.expertise_tags, rep.advisory_style
+           rep.advice_count, rep.expertise_tags, rep.advisory_style,
+           ROUND(AVG(r.creator_rating)::numeric, 1) AS avg_rating,
+           COUNT(r.creator_rating)::int AS rated_count
     FROM user_reputations rep
     JOIN users u ON u.id = rep.user_id
-    WHERE rep.total_outcomes >= 1 AND u.username IS NOT NULL
-    ORDER BY rep.success_rate DESC
+    LEFT JOIN responses r ON r.author_id = rep.user_id AND r.creator_rating IS NOT NULL
+    WHERE rep.advice_count >= 1 AND u.username IS NOT NULL
+    GROUP BY u.id, u.username, u.name, u.image_url, rep.advice_count, rep.expertise_tags, rep.advisory_style
+    ORDER BY AVG(r.creator_rating) DESC NULLS LAST, rep.advice_count DESC
     LIMIT 20
   `;
   return rows;
@@ -157,10 +161,12 @@ export default async function AsesoresPage() {
                           style={{
                             fontSize: "1.125rem",
                             fontWeight: 800,
-                            color: (advisor.success_rate as number) >= 0.7 ? "var(--color-success)" : "var(--color-text)",
+                            color: (advisor.avg_rating as number) >= 4 ? "var(--color-success)" : "var(--color-text)",
                           }}
                         >
-                          {formatSuccessRate(advisor.success_rate as number)}
+                          {advisor.avg_rating != null
+                            ? `${advisor.avg_rating as number} ★`
+                            : "—"}
                         </div>
                         <div style={{ fontSize: "0.6875rem", color: "var(--color-text-faint)" }}>{t("accuracy")}</div>
                       </div>
@@ -172,7 +178,7 @@ export default async function AsesoresPage() {
                       </div>
                       <div style={{ textAlign: "center" }}>
                         <div style={{ fontSize: "1.125rem", fontWeight: 800, color: "var(--color-text)" }}>
-                          {advisor.total_outcomes as number}
+                          {advisor.rated_count as number}
                         </div>
                         <div style={{ fontSize: "0.6875rem", color: "var(--color-text-faint)" }}>{t("outcomes")}</div>
                       </div>

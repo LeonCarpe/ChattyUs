@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getLocale } from 'next-intl/server'
+import { moderateText } from '@/lib/moderation'
 import type { CaseCategory, CaseStatus, CaseWithAuthor, Locale } from '@/types'
 
 const createCaseSchema = z.object({
@@ -31,6 +32,13 @@ export async function createCase(formData: FormData | Record<string, unknown>) {
     ...raw,
     isAnonymous: raw['isAnonymous'] === true || raw['isAnonymous'] === 'on',
   })
+
+  const modError = moderateText({
+    title: data.title, context: data.context,
+    optionA: data.optionA, optionB: data.optionB,
+    ...(data.optionC ? { optionC: data.optionC } : {}),
+  })
+  if (modError) throw new Error(modError)
 
   const rows = await sql`
     INSERT INTO cases (author_id, title, context, category, relationship_type,

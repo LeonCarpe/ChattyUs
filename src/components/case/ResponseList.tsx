@@ -3,17 +3,10 @@
 import { useState, useTransition } from "react";
 import { Link } from "@/lib/navigation";
 import Image from "next/image";
-import {
-  ThumbsUp,
-  Star,
-  Flag,
-  ChevronDown,
-  ChevronUp,
-  Award,
-} from "lucide-react";
+import { ThumbsUp, Star, Flag, ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { rateResponse, voteResponseQuality, flagResponse } from "@/lib/actions/responses";
-import { timeAgo, getInitials, formatSuccessRate } from "@/lib/utils";
+import { timeAgo, getInitials } from "@/lib/utils";
 import type { ResponseWithAuthor } from "@/types";
 
 interface ResponseListProps {
@@ -195,15 +188,11 @@ function ResponseCard({
               <span
                 style={{
                   fontSize: "0.6875rem",
-                  color: response.author.success_rate >= 0.7 ? "var(--color-success)" : "var(--color-text-faint)",
-                  fontWeight: 600,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "0.2rem",
+                  color: "var(--color-text-faint)",
+                  fontWeight: 500,
                 }}
               >
-                {response.author.success_rate >= 0.7 && <Award size={11} />}
-                {formatSuccessRate(response.author.success_rate)} de acierto
+                {response.author.advice_count} consejos
               </span>
             )}
           </div>
@@ -456,12 +445,14 @@ function RatingForm({
   responseId: string;
   onDone: () => void;
 }) {
-  const [values, setValues] = useState({ helpfulness: 3, clarity: 3, relevance: 3 });
+  const [selected, setSelected] = useState(0);
+  const [hovered, setHovered] = useState(0);
   const [isPending, startTransition] = useTransition();
 
   const handleSubmit = () => {
+    if (!selected) return;
     startTransition(async () => {
-      await rateResponse({ responseId, ...values });
+      await rateResponse({ responseId, rating: selected });
       onDone();
     });
   };
@@ -476,61 +467,47 @@ function RatingForm({
         border: "1px solid var(--color-border)",
         display: "flex",
         flexDirection: "column",
-        gap: "0.875rem",
+        gap: "0.75rem",
       }}
     >
       <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--color-text)" }}>
-        Califica este consejo (1–5)
+        ¿Cómo de útil fue este consejo?
       </p>
-      {(["helpfulness", "clarity", "relevance"] as const).map((field) => {
-        const labels = {
-          helpfulness: "Utilidad",
-          clarity: "Claridad",
-          relevance: "Relevancia",
-        };
-        return (
-          <div key={field} style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <span
+      <div style={{ display: "flex", gap: "0.375rem", alignItems: "center" }}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            onClick={() => setSelected(n)}
+            onMouseEnter={() => setHovered(n)}
+            onMouseLeave={() => setHovered(0)}
+            style={{
+              background: "none",
+              border: "none",
+              cursor: "pointer",
+              padding: "0.125rem",
+              lineHeight: 1,
+            }}
+          >
+            <Star
+              size={28}
               style={{
-                fontSize: "0.8125rem",
-                color: "var(--color-text-muted)",
-                minWidth: "80px",
+                color: "var(--color-warning)",
+                fill: n <= (hovered || selected) ? "currentColor" : "none",
+                transition: "fill 80ms",
               }}
-            >
-              {labels[field]}
-            </span>
-            <div style={{ display: "flex", gap: "0.25rem" }}>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setValues((v) => ({ ...v, [field]: n }))}
-                  style={{
-                    width: "2rem",
-                    height: "2rem",
-                    borderRadius: "var(--radius-sm)",
-                    border: "1px solid var(--color-border)",
-                    background:
-                      values[field] >= n
-                        ? "var(--color-warning)"
-                        : "var(--color-card)",
-                    color: values[field] >= n ? "white" : "var(--color-text-muted)",
-                    fontWeight: 700,
-                    fontSize: "0.8125rem",
-                    cursor: "pointer",
-                    transition: "all 100ms",
-                  }}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })}
+            />
+          </button>
+        ))}
+        {selected > 0 && (
+          <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginLeft: "0.5rem" }}>
+            {["", "Muy malo", "Malo", "Regular", "Bueno", "Excelente"][selected]}
+          </span>
+        )}
+      </div>
       <button
         onClick={handleSubmit}
-        disabled={isPending}
+        disabled={!selected || isPending}
         style={{
           background: "var(--color-primary)",
           border: "none",
@@ -539,11 +516,12 @@ function RatingForm({
           fontSize: "0.875rem",
           padding: "0.5rem 1rem",
           borderRadius: "var(--radius-sm)",
-          cursor: isPending ? "not-allowed" : "pointer",
-          alignSelf: "flex-end",
+          cursor: !selected || isPending ? "not-allowed" : "pointer",
+          opacity: !selected ? 0.5 : 1,
+          alignSelf: "flex-start",
         }}
       >
-        {isPending ? "Guardando…" : "Guardar calificación"}
+        {isPending ? "Guardando…" : "Guardar"}
       </button>
     </div>
   );

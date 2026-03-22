@@ -189,11 +189,11 @@
   },
   "advisors": {
     "title": "Mejores asesores",
-    "subtitle": "Clasificados por su tasa de acierto real, basada en resultados reportados.",
-    "empty": "Aún no hay asesores con resultados registrados.",
-    "accuracy": "Acierto",
+    "subtitle": "Clasificados por la valoración media que les dan los autores de los casos.",
+    "empty": "Aún no hay asesores con valoraciones.",
+    "accuracy": "Valoración",
     "advices": "Consejos",
-    "outcomes": "Resultados",
+    "outcomes": "Valorados",
     "noExpertise": "Sin especialidad registrada"
   },
   "profile": {

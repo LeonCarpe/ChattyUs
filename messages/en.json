@@ -189,11 +189,11 @@
   },
   "advisors": {
     "title": "Top advisors",
-    "subtitle": "Ranked by real success rate, based on reported outcomes.",
-    "empty": "No advisors with recorded outcomes yet.",
-    "accuracy": "Accuracy",
+    "subtitle": "Ranked by the average rating given by case authors.",
+    "empty": "No advisors with ratings yet.",
+    "accuracy": "Rating",
     "advices": "Advices",
-    "outcomes": "Outcomes",
+    "outcomes": "Rated",
     "noExpertise": "No expertise recorded"
   },
   "profile": {
