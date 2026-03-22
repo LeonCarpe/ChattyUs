@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { redirect } from "@/lib/navigation";
+import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { CaseWizard } from "@/components/case/CaseWizard";
 import type { Metadata } from "next";
