@@ -11,12 +11,12 @@ import { MAX_CASES_PER_DAY } from '@/lib/ranking'
 import type { CaseCategory, CaseStatus, CaseWithAuthor, Locale } from '@/types'
 
 const createCaseSchema = z.object({
-  title:            z.string().min(10, 'Mínimo 10 caracteres').max(120, 'Máximo 120 caracteres'),
-  context:          z.string().min(100, 'El contexto debe tener mínimo 100 caracteres').max(3000),
-  category:         z.enum(['COMMUNICATION', 'JEALOUSY', 'TRUST', 'BREAKUP', 'INFIDELITY', 'DISTANCE', 'FAMILY', 'INTIMACY', 'OTHER']),
+  title: z.string().min(10, 'Mínimo 10 caracteres').max(120, 'Máximo 120 caracteres'),
+  context: z.string().min(100, 'El contexto debe tener mínimo 100 caracteres').max(3000),
+  category: z.enum(['COMMUNICATION', 'JEALOUSY', 'TRUST', 'BREAKUP', 'INFIDELITY', 'DISTANCE', 'FAMILY', 'INTIMACY', 'OTHER']),
   relationshipType: z.enum(['DATING', 'LONG_TERM', 'MARRIED', 'SEPARATED', 'OTHER']),
-  duration:         z.string().max(60).optional(),
-  isAnonymous:      z.boolean().default(false),
+  duration: z.string().max(60).optional(),
+  isAnonymous: z.boolean().default(false),
 })
 
 export async function createCase(formData: FormData | Record<string, unknown>) {
@@ -24,7 +24,7 @@ export async function createCase(formData: FormData | Record<string, unknown>) {
   if (!session?.user?.id) throw new Error('No autenticado')
 
   const locale = (await getLocale()) as Locale
-  const raw  = formData instanceof FormData ? Object.fromEntries(formData.entries()) : formData
+  const raw = formData instanceof FormData ? Object.fromEntries(formData.entries()) : formData
   const data = createCaseSchema.parse({
     ...raw,
     isAnonymous: raw['isAnonymous'] === true || raw['isAnonymous'] === 'on',
@@ -58,7 +58,8 @@ export async function createCase(formData: FormData | Record<string, unknown>) {
     )
     RETURNING id
   `
-  const caseId = rows[0].id as string
+  const caseId = rows[0]?.id as string
+  if (!caseId) throw new Error('Error al crear el caso')
 
   revalidatePath(`/${locale}/casos`)
   redirect(`/${locale}/casos/${caseId}`)
@@ -66,14 +67,14 @@ export async function createCase(formData: FormData | Record<string, unknown>) {
 
 export async function getCases({
   category,
-  status   = 'OPEN',
-  page     = 1,
+  status = 'OPEN',
+  page = 1,
   pageSize = 12,
   language = 'es',
 }: {
   category?: CaseCategory
-  status?:   CaseStatus
-  page?:     number
+  status?: CaseStatus
+  page?: number
   pageSize?: number
   language?: Locale
 }) {
@@ -119,28 +120,28 @@ export async function getCases({
   ])
 
   const cases: CaseWithAuthor[] = rows.map((r: any) => ({
-    id:                r.id,
-    author_id:         r.author_id,
-    title:             r.title,
-    context:           r.context,
-    category:          r.category,
+    id: r.id,
+    author_id: r.author_id,
+    title: r.title,
+    context: r.context,
+    category: r.category,
     relationship_type: r.relationship_type,
-    duration:          r.duration,
-    option_a:          r.option_a,
-    option_b:          r.option_b,
-    option_c:          r.option_c,
-    is_anonymous:      r.is_anonymous,
-    status:            r.status,
-    response_count:    r.response_count,
-    response_cap:      r.response_cap,
-    language:          r.language ?? 'es',
-    created_at:        r.created_at,
-    updated_at:        r.updated_at,
-    resolved_at:       r.resolved_at,
-    followup_sent_at:  r.followup_sent_at,
-    author:            r.u_id ? { id: r.u_id, username: r.username, name: r.u_name, image_url: r.image_url } : null,
-    outcome_rating:    r.outcome_rating ?? null,
-    outcome_option:    r.outcome_option ?? null,
+    duration: r.duration,
+    option_a: r.option_a,
+    option_b: r.option_b,
+    option_c: r.option_c,
+    is_anonymous: r.is_anonymous,
+    status: r.status,
+    response_count: r.response_count,
+    response_cap: r.response_cap,
+    language: r.language ?? 'es',
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+    resolved_at: r.resolved_at,
+    followup_sent_at: r.followup_sent_at,
+    author: r.u_id ? { id: r.u_id, username: r.username, name: r.u_name, image_url: r.image_url } : null,
+    outcome_rating: r.outcome_rating ?? null,
+    outcome_option: r.outcome_option ?? null,
   }))
 
   const total = (countRows[0]?.total as number) ?? 0
@@ -198,60 +199,60 @@ export async function getCaseById(id: string) {
   const c = caseRows[0]
 
   return {
-    id:                c.id,
-    author_id:         c.author_id,
-    title:             c.title,
-    context:           c.context,
-    category:          c.category,
+    id: c.id,
+    author_id: c.author_id,
+    title: c.title,
+    context: c.context,
+    category: c.category,
     relationship_type: c.relationship_type,
-    duration:          c.duration,
-    option_a:          c.option_a,
-    option_b:          c.option_b,
-    option_c:          c.option_c,
-    is_anonymous:      c.is_anonymous,
-    status:            c.status,
-    response_count:    c.response_count,
-    response_cap:      c.response_cap,
-    language:          (c.language ?? 'es') as Locale,
-    created_at:        c.created_at,
-    updated_at:        c.updated_at,
-    resolved_at:       c.resolved_at,
-    followup_sent_at:  c.followup_sent_at,
+    duration: c.duration,
+    option_a: c.option_a,
+    option_b: c.option_b,
+    option_c: c.option_c,
+    is_anonymous: c.is_anonymous,
+    status: c.status,
+    response_count: c.response_count,
+    response_cap: c.response_cap,
+    language: (c.language ?? 'es') as Locale,
+    created_at: c.created_at,
+    updated_at: c.updated_at,
+    resolved_at: c.resolved_at,
+    followup_sent_at: c.followup_sent_at,
     author: c.u_id ? { id: c.u_id, username: c.username, name: c.u_name, image_url: c.image_url } : null,
     responses: responseRows.map((r: any) => ({
-      id:              r.id,
-      case_id:         r.case_id,
-      author_id:       r.author_id,
-      chosen_option:   r.chosen_option,
-      reasoning:       r.reasoning,
+      id: r.id,
+      case_id: r.case_id,
+      author_id: r.author_id,
+      chosen_option: r.chosen_option,
+      reasoning: r.reasoning,
       past_experience: r.past_experience,
-      quality_score:   r.quality_score,
-      helpfulness:     r.helpfulness,
-      clarity:         r.clarity,
-      relevance:       r.relevance,
-      creator_rating:  r.creator_rating,
-      is_flagged:      r.is_flagged,
-      created_at:      r.created_at,
-      updated_at:      r.updated_at,
-      vote_count:      r.vote_count,
+      quality_score: r.quality_score,
+      helpfulness: r.helpfulness,
+      clarity: r.clarity,
+      relevance: r.relevance,
+      creator_rating: r.creator_rating,
+      is_flagged: r.is_flagged,
+      created_at: r.created_at,
+      updated_at: r.updated_at,
+      vote_count: r.vote_count,
       author: r.u_id ? {
-        id:             r.u_id,
-        username:       r.username,
-        name:           r.u_name,
-        image_url:      r.image_url,
-        success_rate:   r.success_rate  ?? 0,
-        advice_count:   r.advice_count  ?? 0,
+        id: r.u_id,
+        username: r.username,
+        name: r.u_name,
+        image_url: r.image_url,
+        success_rate: r.success_rate ?? 0,
+        advice_count: r.advice_count ?? 0,
         expertise_tags: r.expertise_tags ?? [],
         advisory_style: r.advisory_style ?? null,
       } : null,
     })),
     outcome: outcomeRows[0] ? {
-      id:                   outcomeRows[0].id,
-      case_id:              outcomeRows[0].case_id,
-      chosen_option:        outcomeRows[0].chosen_option,
-      outcome_rating:       outcomeRows[0].outcome_rating,
-      description:          outcomeRows[0].description,
-      submitted_at:         outcomeRows[0].submitted_at,
+      id: outcomeRows[0].id,
+      case_id: outcomeRows[0].case_id,
+      chosen_option: outcomeRows[0].chosen_option,
+      outcome_rating: outcomeRows[0].outcome_rating,
+      description: outcomeRows[0].description,
+      submitted_at: outcomeRows[0].submitted_at,
       helpful_response_ids: (outcomeRows[0].helpful_response_ids ?? []).filter(Boolean),
     } : null,
     bookmark_count: (countsRow[0]?.bookmark_count as number) ?? 0,

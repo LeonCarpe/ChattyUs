@@ -49,26 +49,32 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === 'google') {
+        if (!user.email) return false
+
         const existing = await sql`
           SELECT id, username FROM users WHERE email = ${user.email} LIMIT 1
         `
+
         if (existing.length === 0) {
           const created = await sql`
             INSERT INTO users (email, name, image_url)
-            VALUES (${user.email}, ${user.name}, ${user.image})
+            VALUES (${user.email}, ${user.name ?? null}, ${user.image ?? null})
             RETURNING id, username
           `
           if (created?.[0]) {
             user.id = created[0].id as string
               ; (user as any).username = created[0].username ?? null
+          } else {
+            return false
           }
         } else {
-          user.id = existing[0].id as string
+          const userId = existing[0].id as string
+          user.id = userId
             ; (user as any).username = existing[0].username ?? null
           await sql`
             UPDATE users
-            SET name = ${user.name}, image_url = ${user.image}, updated_at = now()
-            WHERE id = ${user.id}
+            SET name = ${user.name ?? null}, image_url = ${user.image ?? null}, updated_at = now()
+            WHERE id = ${userId}
           `
         }
       }
