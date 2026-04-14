@@ -68,9 +68,11 @@ export const authOptions: NextAuthOptions = {
             return false
           }
         } else {
-          const userId = existing[0].id as string
+          const userId = existing[0]?.id as string
+          if (!userId) return false
+
           user.id = userId
-            ; (user as any).username = existing[0].username ?? null
+            ; (user as any).username = existing[0]?.username ?? null
           await sql`
             UPDATE users
             SET name = ${user.name ?? null}, image_url = ${user.image ?? null}, updated_at = now()

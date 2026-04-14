@@ -20,7 +20,7 @@ export async function finishOnboarding(formData: FormData) {
     const validated = usernameSchema.safeParse({ username })
 
     if (!validated.success) {
-        return { error: validated.error.errors[0].message }
+        return { error: validated.error.errors[0]?.message ?? 'Nombre de usuario inválido' }
     }
 
     try {

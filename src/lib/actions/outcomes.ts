@@ -8,30 +8,30 @@ import { getSession } from '@/lib/auth'
 import type { OutcomeRating } from '@/types'
 
 const submitOutcomeSchema = z.object({
-  caseId:             z.string(),
-  outcomeRating:      z.enum(['POSITIVE', 'MIXED', 'NEGATIVE']),
-  description:        z.string().max(2000).optional(),
+  caseId: z.string(),
+  outcomeRating: z.enum(['POSITIVE', 'MIXED', 'NEGATIVE']),
+  description: z.string().max(2000).optional(),
   helpfulResponseIds: z.array(z.string()).max(5),
 })
 
 export async function submitOutcome(data: {
-  caseId:             string
-  outcomeRating:      OutcomeRating
-  description?:       string
+  caseId: string
+  outcomeRating: OutcomeRating
+  description?: string
   helpfulResponseIds: string[]
 }) {
   const session = await getSession()
   if (!session?.user?.id) throw new Error('No autenticado')
 
   const validated = submitOutcomeSchema.parse(data)
-  const userId    = session.user.id
+  const userId = session.user.id
 
   const caseRows = await sql`
     SELECT author_id, status FROM cases WHERE id = ${validated.caseId} LIMIT 1
   `
   if (!caseRows[0]) throw new Error('Caso no encontrado')
   if (caseRows[0].author_id !== userId) throw new Error('Solo el autor del caso puede registrar el resultado')
-  if (caseRows[0].status !== 'OPEN')    throw new Error('Este caso ya ha sido cerrado')
+  if (caseRows[0].status !== 'OPEN') throw new Error('Este caso ya ha sido cerrado')
 
   // Fetch all responses with full reputation data for score recalculation
   const responses = await sql`
@@ -53,7 +53,8 @@ export async function submitOutcome(data: {
     VALUES (${validated.caseId}, ${validated.outcomeRating}::outcome_rating, ${validated.description ?? null})
     RETURNING id
   `
-  const outcomeId = outcomeRows[0].id as string
+  const outcomeId = outcomeRows[0]?.id as string
+  if (!outcomeId) throw new Error('Error al registrar el resultado')
 
   for (const responseId of validated.helpfulResponseIds) {
     await sql`
@@ -71,13 +72,13 @@ export async function submitOutcome(data: {
   // ── Recalculate quality scores with updated signals ──
   for (const response of responses) {
     const newScore = computeQualityScore({
-      creatorRating:        response.creator_rating  as number | null,
-      communityVoteCount:   response.vote_count      as number,
-      advisorSuccessRate:   (response.success_rate   as number) ?? 0,
+      creatorRating: response.creator_rating as number | null,
+      communityVoteCount: response.vote_count as number,
+      advisorSuccessRate: (response.success_rate as number) ?? 0,
       advisorTotalOutcomes: (response.total_outcomes as number) ?? 0,
-      reasoningLength:      (response.reasoning      as string).length,
-      hasPastExperience:    !!response.past_experience,
-      outcomeAlignment:     null,
+      reasoningLength: (response.reasoning as string).length,
+      hasPastExperience: !!response.past_experience,
+      outcomeAlignment: null,
     })
     await sql`UPDATE responses SET quality_score = ${newScore} WHERE id = ${response.id}`
   }
