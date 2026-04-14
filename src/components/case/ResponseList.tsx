@@ -78,7 +78,7 @@ function ResponseCard({
   currentUserId?: string;
   locale?: string;
 }) {
-  const t    = useTranslations("response");
+  const t = useTranslations("response");
   const tCat = useTranslations("categories");
   const [expanded, setExpanded] = useState(rank <= 3);
   const [showRatingForm, setShowRatingForm] = useState(false);
@@ -298,7 +298,7 @@ function ResponseCard({
           )}
 
           {/* Expertise tags */}
-          {response.author && response.author.expertise_tags.length > 0 && (
+          {response.author && response.author.expertise_tags && response.author.expertise_tags.length > 0 && (
             <div
               style={{
                 display: "flex",
