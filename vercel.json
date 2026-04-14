@@ -14,7 +14,7 @@
     },
     {
       "path": "/api/cron/ai-respond",
-      "schedule": "0 */3 * * *"
+      "schedule": "0 2 * * *"
     }
   ]
 }
