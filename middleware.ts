@@ -6,7 +6,7 @@ import { routing } from '@/i18n/routing'
 const intlMiddleware = createMiddleware(routing)
 
 // Paths that require authentication (without locale prefix)
-const PROTECTED_PATHS = ['/casos/nuevo']
+const PROTECTED_PATHS: string[] = []
 
 function isProtected(strippedPath: string): boolean {
   return PROTECTED_PATHS.some((p) => strippedPath.startsWith(p))
@@ -22,7 +22,7 @@ export async function middleware(request: NextRequest) {
 
   if (isProtected(strippedPath)) {
     const token = await getToken({
-      req:    request,
+      req: request,
       secret: process.env.NEXTAUTH_SECRET,
     })
 
@@ -42,10 +42,10 @@ export async function middleware(request: NextRequest) {
   // except for specifically exempted paths or api/auth
   if (strippedPath !== '/finalizar-registro' && !strippedPath.startsWith('/api/auth')) {
     const token = await getToken({
-      req:    request,
+      req: request,
       secret: process.env.NEXTAUTH_SECRET,
     })
-    
+
     if (token && !token.username) {
       return NextResponse.redirect(new URL(`/${currentLocale}/finalizar-registro`, request.url))
     }

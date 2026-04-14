@@ -11,9 +11,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NuevoCasoPage() {
-  const session = await getServerSession(authOptions);
-  if (!session) redirect("/iniciar-sesion");
-
   const t = await getTranslations("case");
 
   return (

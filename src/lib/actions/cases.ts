@@ -21,7 +21,7 @@ const createCaseSchema = z.object({
 
 export async function createCase(formData: FormData | Record<string, unknown>) {
   const session = await getSession()
-  if (!session?.user?.id) throw new Error('No autenticado')
+  const authorId = session?.user?.id ?? null
 
   const locale = (await getLocale()) as Locale
   const raw = formData instanceof FormData ? Object.fromEntries(formData.entries()) : formData
@@ -33,21 +33,23 @@ export async function createCase(formData: FormData | Record<string, unknown>) {
   const modError = moderateText({ title: data.title, context: data.context })
   if (modError) throw new Error(modError)
 
-  // ── Rate limit: max cases per day ──
-  const dailyCount = await sql`
-    SELECT COUNT(*)::int AS cnt FROM cases
-    WHERE author_id = ${session.user.id}
-      AND created_at > NOW() - INTERVAL '24 hours'
-  `
-  if (((dailyCount[0]?.cnt as number) ?? 0) >= MAX_CASES_PER_DAY) {
-    throw new Error(`Máximo ${MAX_CASES_PER_DAY} casos por día`)
+  // ── Rate limit: max cases per day (only for registered users) ──
+  if (authorId) {
+    const dailyCount = await sql`
+      SELECT COUNT(*)::int AS cnt FROM cases
+      WHERE author_id = ${authorId}
+        AND created_at > NOW() - INTERVAL '24 hours'
+    `
+    if (((dailyCount[0]?.cnt as number) ?? 0) >= MAX_CASES_PER_DAY) {
+      throw new Error(`Máximo ${MAX_CASES_PER_DAY} casos por día`)
+    }
   }
 
   const rows = await sql`
     INSERT INTO cases (author_id, title, context, category, relationship_type,
                        duration, is_anonymous, language)
     VALUES (
-      ${session.user.id},
+      ${authorId},
       ${data.title},
       ${data.context},
       ${data.category}::case_category,
