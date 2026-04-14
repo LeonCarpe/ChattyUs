@@ -3,7 +3,8 @@
 import { Link, useRouter, usePathname } from '@/lib/navigation'
 import { useSession, signOut } from 'next-auth/react'
 import { useTranslations, useLocale } from 'next-intl'
-import { Heart, PlusCircle, Menu, X, LogOut } from 'lucide-react'
+import { PlusCircle, Menu, X, LogOut } from 'lucide-react'
+import Image from 'next/image'
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { getInitials } from '@/lib/utils'
@@ -39,33 +40,18 @@ export function Header() {
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '0.5rem',
               textDecoration: 'none',
               flexShrink: 0,
             }}
           >
-            <div
-              style={{
-                background: 'var(--color-primary)',
-                borderRadius: '50%',
-                padding: '0.375rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Heart size={16} color="white" fill="white" />
-            </div>
-            <span
-              style={{
-                fontWeight: 700,
-                fontSize: '1.125rem',
-                color: 'var(--color-text)',
-                letterSpacing: '-0.02em',
-              }}
-            >
-              Between Us App
-            </span>
+            <Image
+              src="/logo.png"
+              alt="ChattyUs"
+              width={120}
+              height={40}
+              style={{ objectFit: 'contain' }}
+              priority
+            />
           </Link>
 
           {/* Nav – desktop */}

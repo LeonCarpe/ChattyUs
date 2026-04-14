@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 export default function CaseError({
   error,
@@ -10,6 +11,8 @@ export default function CaseError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations("case");
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -26,11 +29,16 @@ export default function CaseError({
       }}
     >
       <h2 style={{ fontSize: "1.5rem", fontWeight: 800, color: "var(--color-text)" }}>
-        Algo salió mal
+        {t("errorTitle")}
       </h2>
       <p style={{ color: "var(--color-text-muted)" }}>
-        No pudimos cargar este caso. Por favor, inténtalo de nuevo.
+        {t("errorBody")}
       </p>
+      {process.env.NODE_ENV !== "production" && (
+        <pre style={{ fontSize: "0.75rem", color: "var(--color-error)", background: "var(--color-error-light)", padding: "0.75rem", borderRadius: "var(--radius-sm)", maxWidth: "600px", overflow: "auto", textAlign: "left" }}>
+          {error.message}
+        </pre>
+      )}
       <div style={{ display: "flex", gap: "0.75rem" }}>
         <button
           onClick={reset}
@@ -45,7 +53,7 @@ export default function CaseError({
             fontSize: "0.875rem",
           }}
         >
-          Intentar de nuevo
+          {t("errorRetry")}
         </button>
         <Link
           href="/casos"
@@ -60,7 +68,7 @@ export default function CaseError({
             fontSize: "0.875rem",
           }}
         >
-          Ver casos
+          {t("errorViewCases")}
         </Link>
       </div>
     </div>

@@ -4,8 +4,8 @@ import { useState, useTransition } from "react";
 import { Bookmark } from "lucide-react";
 import { toggleBookmark } from "@/lib/actions/cases";
 
-export function BookmarkButton({ caseId }: { caseId: string }) {
-  const [bookmarked, setBookmarked] = useState(false);
+export function BookmarkButton({ caseId, initialBookmarked = false }: { caseId: string; initialBookmarked?: boolean }) {
+  const [bookmarked, setBookmarked] = useState(initialBookmarked);
   const [isPending, startTransition] = useTransition();
 
   const handleClick = () => {

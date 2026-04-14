@@ -1,10 +1,9 @@
 'use server'
 
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { sql } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { getSession } from '@/lib/auth'
 
 const updateProfileSchema = z.object({
   name:     z.string().min(2).max(60).optional(),
@@ -13,7 +12,7 @@ const updateProfileSchema = z.object({
 })
 
 export async function getCurrentUser() {
-  const session = await getServerSession(authOptions)
+  const session = await getSession()
   if (!session?.user?.id) return null
 
   const rows = await sql`
@@ -31,7 +30,7 @@ export async function getCurrentUser() {
 }
 
 export async function updateProfile(formData: FormData) {
-  const session = await getServerSession(authOptions)
+  const session = await getSession()
   if (!session?.user?.id) throw new Error('No autenticado')
 
   const raw = {
@@ -74,4 +73,22 @@ export async function getUserByUsername(username: string) {
     LIMIT 1
   `
   return rows[0] ?? null
+}
+
+export async function getTopAdvisors(limit = 20) {
+  const rows = await sql`
+    SELECT u.id, u.username, u.name, u.image_url,
+           rep.advice_count, rep.expertise_tags, rep.advisory_style,
+           ROUND(AVG(r.creator_rating)::numeric, 1) AS avg_rating,
+           COUNT(r.creator_rating)::int              AS rated_count
+    FROM user_reputations rep
+    JOIN users u ON u.id = rep.user_id
+    LEFT JOIN responses r ON r.author_id = rep.user_id AND r.creator_rating IS NOT NULL
+    WHERE rep.advice_count >= 1 AND u.username IS NOT NULL
+    GROUP BY u.id, u.username, u.name, u.image_url,
+             rep.advice_count, rep.expertise_tags, rep.advisory_style
+    ORDER BY AVG(r.creator_rating) DESC NULLS LAST, rep.advice_count DESC
+    LIMIT ${limit}
+  `
+  return rows
 }

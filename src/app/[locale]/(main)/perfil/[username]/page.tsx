@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const user = await getUserByUsername(username);
   if (!user) return { title: "Profile not found" };
   return {
-    title: `${(user.name as string | null) ?? user.username} – Between Us App`,
+    title: `${(user.name as string | null) ?? user.username} – Chatty Us`,
   };
 }
 
@@ -31,9 +31,9 @@ export default async function PerfilPage({ params }: Props) {
   const tCat = await getTranslations("categories");
 
   const recentResponses = await sql`
-    SELECT r.id, r.chosen_option, r.reasoning, r.creator_rating, r.created_at,
+    SELECT r.id, r.reasoning, r.creator_rating, r.created_at,
            c.id AS case_id, c.title AS case_title, c.category AS case_category, c.status AS case_status,
-           o.outcome_rating, o.chosen_option AS outcome_option
+           o.outcome_rating
     FROM responses r
     JOIN cases c ON c.id = r.case_id
     LEFT JOIN outcomes o ON o.case_id = c.id
@@ -44,6 +44,12 @@ export default async function PerfilPage({ params }: Props) {
 
   const displayName = (user.name as string | null) ?? (user.username as string) ?? "User";
   const rep = user.advice_count != null ? user : null;
+  const rawTags = rep?.expertise_tags;
+  const expertiseTags: CaseCategory[] = Array.isArray(rawTags)
+    ? rawTags
+    : typeof rawTags === "string" && rawTags.length > 2
+      ? (rawTags.replace(/^\{|\}$/g, "").split(",").filter(Boolean) as CaseCategory[])
+      : [];
 
   const styleLabel =
     rep?.advisory_style === "DIRECT"     ? t("styleDirect") :
@@ -83,9 +89,9 @@ export default async function PerfilPage({ params }: Props) {
               )}
 
               {/* Expertise tags */}
-              {rep && (rep.expertise_tags as CaseCategory[])?.length > 0 && (
+              {expertiseTags.length > 0 && (
                 <div style={{ display: "flex", gap: "0.375rem", flexWrap: "wrap", justifyContent: "center" }}>
-                  {(rep.expertise_tags as CaseCategory[]).map((tag) => (
+                  {expertiseTags.map((tag) => (
                     <span key={tag} style={{ fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.5rem", borderRadius: "999px", background: "var(--color-primary-light)", color: "var(--color-primary)" }}>
                       {tCat(tag)}
                     </span>
@@ -130,7 +136,6 @@ export default async function PerfilPage({ params }: Props) {
               <div style={{ display: "flex", flexDirection: "column", gap: "0.875rem" }}>
                 {recentResponses.map((response) => {
                   const caseResolved = response.case_status === "RESOLVED";
-                  const aligned = response.outcome_option === response.chosen_option;
 
                   return (
                     <Link key={response.id as string} href={`/casos/${response.case_id}`} style={{ textDecoration: "none" }}>
@@ -139,12 +144,9 @@ export default async function PerfilPage({ params }: Props) {
                           <span style={{ fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.5rem", borderRadius: "999px", background: "var(--color-primary-light)", color: "var(--color-primary)" }}>
                             {tCat(response.case_category as CaseCategory)}
                           </span>
-                          <span style={{ fontSize: "0.75rem", fontWeight: 700, padding: "0.2rem 0.5rem", borderRadius: "999px", background: "var(--color-border)", color: "var(--color-text-muted)" }}>
-                            {t("optionChosen", { option: response.chosen_option as string })}
-                          </span>
-                          {caseResolved && response.outcome_option && (
-                            <span style={{ fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.5rem", borderRadius: "999px", background: aligned ? "var(--color-success-light)" : "var(--color-border)", color: aligned ? "var(--color-success)" : "var(--color-text-faint)" }}>
-                              {aligned ? t("hit") : t("miss")}
+                          {caseResolved && (
+                            <span style={{ fontSize: "0.75rem", fontWeight: 600, padding: "0.2rem 0.5rem", borderRadius: "999px", background: "var(--color-success-light)", color: "var(--color-success)" }}>
+                              {locale === "en" ? "Resolved" : "Resuelto"}
                             </span>
                           )}
                           <span style={{ marginLeft: "auto", fontSize: "0.75rem", color: "var(--color-text-faint)" }}>

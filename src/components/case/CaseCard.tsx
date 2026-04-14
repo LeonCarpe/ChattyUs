@@ -87,50 +87,6 @@ export async function CaseCard({ case: c }: CaseCardProps) {
           {truncate(c.context, 180)}
         </p>
 
-        {/* Options preview */}
-        <div style={{ display: "flex", gap: "0.375rem" }}>
-          {[
-            { key: "A", text: c.option_a },
-            { key: "B", text: c.option_b },
-            ...(c.option_c ? [{ key: "C", text: c.option_c }] : []),
-          ].map(({ key, text }) => {
-            const isChosen = c.outcome_option === key;
-            return (
-              <div
-                key={key}
-                style={{
-                  flex: 1,
-                  padding: "0.5rem 0.625rem",
-                  borderRadius: "var(--radius-sm)",
-                  background: isChosen ? "var(--color-success-light)" : "var(--color-surface)",
-                  border: `1px solid ${isChosen ? "var(--color-success)" : "var(--color-border)"}`,
-                  fontSize: "0.75rem",
-                  color: isChosen ? "var(--color-success)" : "var(--color-text-muted)",
-                  overflow: "hidden",
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "0.2rem",
-                }}
-              >
-                <span style={{ fontWeight: 700, fontSize: "0.6875rem", color: isChosen ? "var(--color-success)" : "var(--color-primary)" }}>
-                  {key}
-                </span>
-                <span
-                  style={{
-                    display: "-webkit-box",
-                    WebkitLineClamp: 1,
-                    WebkitBoxOrient: "vertical",
-                    overflow: "hidden",
-                    lineHeight: 1.4,
-                  }}
-                >
-                  {truncate(text, 45)}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
         {/* Resolved outcome */}
         {isResolved && c.outcome_rating && (
           <div

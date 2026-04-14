@@ -1,4 +1,6 @@
 import { type NextAuthOptions } from 'next-auth'
+import { getServerSession } from 'next-auth'
+import { cache } from 'react'
 import GoogleProvider from 'next-auth/providers/google'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
@@ -7,13 +9,13 @@ import { sql } from '@/lib/db'
 export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
-      clientId:     process.env.GOOGLE_CLIENT_ID!,
+      clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
     CredentialsProvider({
       name: 'credentials',
       credentials: {
-        email:    { label: 'Email',      type: 'email' },
+        email: { label: 'Email', type: 'email' },
         password: { label: 'Contraseña', type: 'password' },
       },
       async authorize(credentials) {
@@ -32,11 +34,11 @@ export const authOptions: NextAuthOptions = {
         if (!valid) return null
 
         return {
-          id:       user.id as string,
-          email:    user.email as string,
-          name:     user.name as string | null,
+          id: user.id as string,
+          email: user.email as string,
+          name: user.name as string | null,
           username: (user.username as string) ?? null,
-          image:    (user.image_url as string) ?? null,
+          image: (user.image_url as string) ?? null,
         }
       },
     }),
@@ -56,11 +58,13 @@ export const authOptions: NextAuthOptions = {
             VALUES (${user.email}, ${user.name}, ${user.image})
             RETURNING id, username
           `
-          user.id = created[0].id as string
-          ;(user as any).username = created[0].username ?? null
+          if (created?.[0]) {
+            user.id = created[0].id as string
+              ; (user as any).username = created[0].username ?? null
+          }
         } else {
           user.id = existing[0].id as string
-          ;(user as any).username = existing[0].username ?? null
+            ; (user as any).username = existing[0].username ?? null
           await sql`
             UPDATE users
             SET name = ${user.name}, image_url = ${user.image}, updated_at = now()
@@ -71,17 +75,23 @@ export const authOptions: NextAuthOptions = {
       return true
     },
 
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
-        token.id       = user.id
+        token.id = user.id
         token.username = (user as any).username ?? null
       }
+
+      // Allow manual session updates (needed for onboarding)
+      if (trigger === 'update' && session?.username) {
+        token.username = session.username
+      }
+
       return token
     },
 
     async session({ session, token }) {
       if (session.user) {
-        session.user.id       = token.id as string
+        session.user.id = token.id as string
         session.user.username = token.username as string | null
       }
       return session
@@ -90,8 +100,12 @@ export const authOptions: NextAuthOptions = {
 
   pages: {
     signIn: '/iniciar-sesion',
-    error:  '/iniciar-sesion',
+    error: '/iniciar-sesion',
   },
 
   secret: process.env.NEXTAUTH_SECRET,
 }
+
+// Memoized per-request session read — avoids duplicate JWT decodes
+// when multiple server components on the same page need the session
+export const getSession = cache(() => getServerSession(authOptions))

@@ -42,7 +42,7 @@ async function CasesList({
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
       <p style={{ fontSize: "0.875rem", color: "var(--color-text-muted)" }}>
-        {total} {total === 1 ? (locale === "en" ? "case found" : "caso encontrado") : (locale === "en" ? "cases found" : "casos encontrados")}
+        {t("found", { total })}
       </p>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: "1rem" }}>

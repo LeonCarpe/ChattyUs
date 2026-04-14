@@ -43,8 +43,8 @@ export interface Case {
   category:          CaseCategory
   relationship_type: RelationshipType
   duration:          string | null
-  option_a:          string
-  option_b:          string
+  option_a:          string | null
+  option_b:          string | null
   option_c:          string | null
   is_anonymous:      boolean
   status:            CaseStatus
@@ -61,7 +61,7 @@ export interface Response {
   id:              string
   case_id:         string
   author_id:       string | null
-  chosen_option:   string
+  chosen_option:   string | null
   reasoning:       string
   past_experience: string | null
   quality_score:   number
@@ -77,7 +77,7 @@ export interface Response {
 export interface Outcome {
   id:             string
   case_id:        string
-  chosen_option:  string
+  chosen_option:  string | null
   outcome_rating: OutcomeRating
   description:    string | null
   submitted_at:   string
@@ -130,22 +130,17 @@ export interface CreateCaseInput {
   category:         CaseCategory
   relationshipType: RelationshipType
   duration:         string
-  optionA:          string
-  optionB:          string
-  optionC?:         string
   isAnonymous:      boolean
 }
 
 export interface SubmitResponseInput {
-  caseId:         string
-  chosenOption:   'A' | 'B' | 'C'
-  reasoning:      string
+  caseId:          string
+  reasoning:       string
   pastExperience?: string
 }
 
 export interface SubmitOutcomeInput {
   caseId:              string
-  chosenOption:        'A' | 'B' | 'C' | 'OTHER'
   outcomeRating:       OutcomeRating
   description?:        string
   helpfulResponseIds:  string[]

@@ -1,13 +1,13 @@
 'use server'
 
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 import { sql } from '@/lib/db'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { getLocale } from 'next-intl/server'
 import { moderateText } from '@/lib/moderation'
+import { getSession } from '@/lib/auth'
+import { MAX_CASES_PER_DAY } from '@/lib/ranking'
 import type { CaseCategory, CaseStatus, CaseWithAuthor, Locale } from '@/types'
 
 const createCaseSchema = z.object({
@@ -16,14 +16,11 @@ const createCaseSchema = z.object({
   category:         z.enum(['COMMUNICATION', 'JEALOUSY', 'TRUST', 'BREAKUP', 'INFIDELITY', 'DISTANCE', 'FAMILY', 'INTIMACY', 'OTHER']),
   relationshipType: z.enum(['DATING', 'LONG_TERM', 'MARRIED', 'SEPARATED', 'OTHER']),
   duration:         z.string().max(60).optional(),
-  optionA:          z.string().min(5, 'Mínimo 5 caracteres').max(200),
-  optionB:          z.string().min(5, 'Mínimo 5 caracteres').max(200),
-  optionC:          z.string().max(200).optional(),
   isAnonymous:      z.boolean().default(false),
 })
 
 export async function createCase(formData: FormData | Record<string, unknown>) {
-  const session = await getServerSession(authOptions)
+  const session = await getSession()
   if (!session?.user?.id) throw new Error('No autenticado')
 
   const locale = (await getLocale()) as Locale
@@ -33,16 +30,22 @@ export async function createCase(formData: FormData | Record<string, unknown>) {
     isAnonymous: raw['isAnonymous'] === true || raw['isAnonymous'] === 'on',
   })
 
-  const modError = moderateText({
-    title: data.title, context: data.context,
-    optionA: data.optionA, optionB: data.optionB,
-    ...(data.optionC ? { optionC: data.optionC } : {}),
-  })
+  const modError = moderateText({ title: data.title, context: data.context })
   if (modError) throw new Error(modError)
+
+  // ── Rate limit: max cases per day ──
+  const dailyCount = await sql`
+    SELECT COUNT(*)::int AS cnt FROM cases
+    WHERE author_id = ${session.user.id}
+      AND created_at > NOW() - INTERVAL '24 hours'
+  `
+  if (((dailyCount[0]?.cnt as number) ?? 0) >= MAX_CASES_PER_DAY) {
+    throw new Error(`Máximo ${MAX_CASES_PER_DAY} casos por día`)
+  }
 
   const rows = await sql`
     INSERT INTO cases (author_id, title, context, category, relationship_type,
-                       duration, option_a, option_b, option_c, is_anonymous, language)
+                       duration, is_anonymous, language)
     VALUES (
       ${session.user.id},
       ${data.title},
@@ -50,9 +53,6 @@ export async function createCase(formData: FormData | Record<string, unknown>) {
       ${data.category}::case_category,
       ${data.relationshipType}::relationship_type,
       ${data.duration ?? null},
-      ${data.optionA},
-      ${data.optionB},
-      ${data.optionC ?? null},
       ${data.isAnonymous},
       ${locale}
     )
@@ -78,48 +78,45 @@ export async function getCases({
   language?: Locale
 }) {
   const offset = (page - 1) * pageSize
-  let rows: any[], countRows: any[]
 
-  if (category) {
-    ;[rows, countRows] = await Promise.all([
-      sql`
-        SELECT c.*, u.id AS u_id, u.username, u.name AS u_name, u.image_url,
-               o.outcome_rating, o.chosen_option AS outcome_option
-        FROM cases c
-        LEFT JOIN users u    ON c.author_id = u.id
-        LEFT JOIN outcomes o ON o.case_id = c.id
-        WHERE c.status = ${status}::case_status
-          AND c.category = ${category}::case_category
-          AND c.language = ${language}
-        ORDER BY c.created_at DESC
-        LIMIT ${pageSize} OFFSET ${offset}
-      `,
-      sql`
-        SELECT COUNT(*)::int AS total FROM cases
-        WHERE status = ${status}::case_status
-          AND category = ${category}::case_category
-          AND language = ${language}
-      `,
-    ])
-  } else {
-    ;[rows, countRows] = await Promise.all([
-      sql`
-        SELECT c.*, u.id AS u_id, u.username, u.name AS u_name, u.image_url,
-               o.outcome_rating, o.chosen_option AS outcome_option
-        FROM cases c
-        LEFT JOIN users u    ON c.author_id = u.id
-        LEFT JOIN outcomes o ON o.case_id = c.id
-        WHERE c.status = ${status}::case_status
-          AND c.language = ${language}
-        ORDER BY c.created_at DESC
-        LIMIT ${pageSize} OFFSET ${offset}
-      `,
-      sql`
-        SELECT COUNT(*)::int AS total FROM cases
-        WHERE status = ${status}::case_status AND language = ${language}
-      `,
-    ])
-  }
+  const [rows, countRows] = await Promise.all([
+    category
+      ? sql`
+          SELECT c.*, u.id AS u_id, u.username, u.name AS u_name, u.image_url,
+                 o.outcome_rating, o.chosen_option AS outcome_option
+          FROM cases c
+          LEFT JOIN users u    ON c.author_id = u.id
+          LEFT JOIN outcomes o ON o.case_id = c.id
+          WHERE c.status   = ${status}::case_status
+            AND c.category = ${category}::case_category
+            AND c.language = ${language}
+          ORDER BY c.created_at DESC
+          LIMIT ${pageSize} OFFSET ${offset}
+        `
+      : sql`
+          SELECT c.*, u.id AS u_id, u.username, u.name AS u_name, u.image_url,
+                 o.outcome_rating, o.chosen_option AS outcome_option
+          FROM cases c
+          LEFT JOIN users u    ON c.author_id = u.id
+          LEFT JOIN outcomes o ON o.case_id = c.id
+          WHERE c.status   = ${status}::case_status
+            AND c.language = ${language}
+          ORDER BY c.created_at DESC
+          LIMIT ${pageSize} OFFSET ${offset}
+        `,
+    category
+      ? sql`
+          SELECT COUNT(*)::int AS total FROM cases
+          WHERE status   = ${status}::case_status
+            AND category = ${category}::case_category
+            AND language = ${language}
+        `
+      : sql`
+          SELECT COUNT(*)::int AS total FROM cases
+          WHERE status   = ${status}::case_status
+            AND language = ${language}
+        `,
+  ])
 
   const cases: CaseWithAuthor[] = rows.map((r: any) => ({
     id:                r.id,
@@ -151,43 +148,53 @@ export async function getCases({
 }
 
 export async function getCaseById(id: string) {
-  const [caseRows, responseRows, outcomeRows, countsRow] = await Promise.all([
+  const caseRows = await sql`
+    SELECT c.*, u.id AS u_id, u.username, u.name AS u_name, u.image_url
+    FROM cases c
+    LEFT JOIN users u ON c.author_id = u.id
+    WHERE c.id = ${id}
+    LIMIT 1
+  `
+
+  if (!caseRows[0]) return null
+
+  const [responseRows, outcomeRows, countsRow] = await Promise.all([
     sql`
-      SELECT c.*, u.id AS u_id, u.username, u.name AS u_name, u.image_url
-      FROM cases c
-      LEFT JOIN users u ON c.author_id = u.id
-      WHERE c.id = ${id}
-      LIMIT 1
-    `,
-    sql`
-      SELECT r.*,
+      SELECT r.id, r.case_id, r.author_id, r.chosen_option, r.reasoning, r.past_experience,
+             r.quality_score, r.creator_rating, r.is_flagged, r.created_at, r.updated_at,
              u.id AS u_id, u.username, u.name AS u_name, u.image_url,
              rep.success_rate, rep.advice_count, rep.expertise_tags, rep.advisory_style,
              COUNT(rv.response_id)::int AS vote_count
       FROM responses r
       LEFT JOIN users u              ON r.author_id = u.id
-      LEFT JOIN user_reputations rep ON rep.user_id  = u.id
+      LEFT JOIN user_reputations rep ON rep.user_id  = r.author_id
       LEFT JOIN response_votes rv    ON rv.response_id = r.id
       WHERE r.case_id = ${id} AND r.is_flagged = false
-      GROUP BY r.id, u.id, rep.user_id
+      GROUP BY r.id, r.case_id, r.author_id, r.chosen_option, r.reasoning, r.past_experience,
+               r.quality_score, r.creator_rating, r.is_flagged, r.created_at, r.updated_at,
+               u.id, u.username, u.name, u.image_url,
+               rep.success_rate, rep.advice_count, rep.expertise_tags, rep.advisory_style
       ORDER BY r.quality_score DESC
-    `,
+    `.catch(() => [] as any[]),
     sql`
-      SELECT o.*, array_agg(ohr.response_id) FILTER (WHERE ohr.response_id IS NOT NULL) AS helpful_response_ids
+      SELECT o.id, o.case_id, o.chosen_option, o.outcome_rating, o.description, o.submitted_at,
+             COALESCE(
+               array_agg(ohr.response_id) FILTER (WHERE ohr.response_id IS NOT NULL),
+               ARRAY[]::text[]
+             ) AS helpful_response_ids
       FROM outcomes o
       LEFT JOIN outcome_helpful_responses ohr ON ohr.outcome_id = o.id
       WHERE o.case_id = ${id}
       GROUP BY o.id
       LIMIT 1
-    `,
+    `.catch(() => [] as any[]),
     sql`
       SELECT
         (SELECT COUNT(*) FROM bookmarks    WHERE case_id = ${id})::int AS bookmark_count,
         (SELECT COUNT(*) FROM case_follows WHERE case_id = ${id})::int AS follower_count
-    `,
+    `.catch(() => [{ bookmark_count: 0, follower_count: 0 }] as any[]),
   ])
 
-  if (!caseRows[0]) return null
   const c = caseRows[0]
 
   return {
@@ -252,8 +259,17 @@ export async function getCaseById(id: string) {
   }
 }
 
+export async function isBookmarked(caseId: string): Promise<boolean> {
+  const session = await getSession()
+  if (!session?.user?.id) return false
+  const rows = await sql`
+    SELECT 1 FROM bookmarks WHERE user_id = ${session.user.id} AND case_id = ${caseId} LIMIT 1
+  `
+  return rows.length > 0
+}
+
 export async function toggleBookmark(caseId: string) {
-  const session = await getServerSession(authOptions)
+  const session = await getSession()
   if (!session?.user?.id) throw new Error('No autenticado')
   const userId = session.user.id
 
@@ -271,7 +287,7 @@ export async function toggleBookmark(caseId: string) {
 }
 
 export async function toggleFollowCase(caseId: string) {
-  const session = await getServerSession(authOptions)
+  const session = await getSession()
   if (!session?.user?.id) throw new Error('No autenticado')
   const userId = session.user.id
 

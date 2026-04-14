@@ -4,7 +4,7 @@ import { authOptions } from "@/lib/auth";
 import { Link } from "@/lib/navigation";
 import Image from "next/image";
 import { Clock, Users, CheckCircle2, AlertCircle } from "lucide-react";
-import { getCaseById } from "@/lib/actions/cases";
+import { getCaseById, isBookmarked } from "@/lib/actions/cases";
 import { getCurrentUser } from "@/lib/actions/users";
 import { ResponseList } from "@/components/case/ResponseList";
 import { ResponseForm } from "@/components/case/ResponseForm";
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const caso = await getCaseById(id);
   if (!caso) return { title: "Case not found" };
   return {
-    title: `${caso.title} – Between Us App`,
+    title: `${caso.title} – Chatty Us`,
     description: caso.context.slice(0, 160),
   };
 }
@@ -34,10 +34,10 @@ export default async function CasoPage({ params }: Props) {
 
   if (!caso) notFound();
 
-  let currentUser: any = null;
-  if (session?.user?.id) {
-    currentUser = await getCurrentUser();
-  }
+  const [currentUser, initialBookmarked] = await Promise.all([
+    session?.user?.id ? getCurrentUser() : Promise.resolve(null),
+    session?.user?.id ? isBookmarked(id) : Promise.resolve(false),
+  ]);
 
   const t       = await getTranslations("case");
   const tCommon = await getTranslations("common");
@@ -48,9 +48,9 @@ export default async function CasoPage({ params }: Props) {
   const userId       = session?.user?.id;
   const isAuthor     = currentUser?.id === caso.author_id;
   const hasResponded = caso.responses.some((r: any) => r.author_id === currentUser?.id);
-  const isFull       = caso.response_count >= caso.response_cap;
-  const spotsLeft    = getSpotsLeft(caso.response_cap, caso.response_count);
-  const isResolved   = caso.status === "RESOLVED";
+  const isFull     = caso.response_count >= caso.response_cap;
+  const spotsLeft  = getSpotsLeft(caso.response_cap, caso.response_count);
+  const isResolved = caso.status === "RESOLVED";
 
   const displayName = caso.is_anonymous
     ? tCommon("anonymous")
@@ -93,27 +93,6 @@ export default async function CasoPage({ params }: Props) {
             {caso.context}
           </p>
 
-          {/* Options */}
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.625rem", marginBottom: "1.5rem" }}>
-            <h3 style={{ fontSize: "0.8125rem", fontWeight: 700, color: "var(--color-text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: "0.25rem" }}>
-              {t("options")}
-            </h3>
-            {[
-              { key: "A", text: caso.option_a },
-              { key: "B", text: caso.option_b },
-              ...(caso.option_c ? [{ key: "C", text: caso.option_c }] : []),
-            ].map(({ key, text }) => {
-              const chosenByOutcome = caso.outcome?.chosen_option === key;
-              return (
-                <div key={key} style={{ display: "flex", gap: "0.75rem", padding: "0.875rem 1rem", borderRadius: "var(--radius-md)", border: `1px solid ${chosenByOutcome ? "var(--color-success)" : "var(--color-border)"}`, background: chosenByOutcome ? "var(--color-success-light)" : "var(--color-surface)", alignItems: "flex-start" }}>
-                  <span style={{ fontWeight: 700, fontSize: "0.875rem", color: chosenByOutcome ? "var(--color-success)" : "var(--color-primary)", minWidth: "1.5rem" }}>{key}</span>
-                  <span style={{ fontSize: "0.9375rem", color: "var(--color-text)", lineHeight: 1.5 }}>{text}</span>
-                  {chosenByOutcome && <CheckCircle2 size={16} style={{ color: "var(--color-success)", marginLeft: "auto", flexShrink: 0 }} />}
-                </div>
-              );
-            })}
-          </div>
-
           {/* Footer meta */}
           <div style={{ display: "flex", alignItems: "center", gap: "1rem", justifyContent: "space-between", flexWrap: "wrap", paddingTop: "1rem", borderTop: "1px solid var(--color-border)" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "0.875rem", flexWrap: "wrap" }}>
@@ -137,7 +116,7 @@ export default async function CasoPage({ params }: Props) {
               )}
             </div>
             <div style={{ display: "flex", gap: "0.5rem" }}>
-              {userId && <BookmarkButton caseId={caso.id} />}
+              {userId && <BookmarkButton caseId={caso.id} initialBookmarked={initialBookmarked} />}
             </div>
           </div>
         </div>
@@ -168,7 +147,7 @@ export default async function CasoPage({ params }: Props) {
               <p style={{ fontSize: "0.875rem", color: "var(--color-text-muted)", marginBottom: "0.75rem" }}>
                 {t("outcomePromptBody")}
               </p>
-              <OutcomeForm caseId={caso.id} optionC={caso.option_c ?? undefined} responseIds={caso.responses.map((r: any) => r.id)} />
+              <OutcomeForm caseId={caso.id} responseIds={caso.responses.map((r: any) => r.id)} />
             </div>
           </div>
         )}
@@ -187,12 +166,13 @@ export default async function CasoPage({ params }: Props) {
             isAuthor={isAuthor}
             helpfulResponseIds={caso.outcome?.helpful_response_ids ?? []}
             currentUserId={currentUser?.id}
+            locale={locale}
           />
 
           {!isResolved && !isFull && userId && !hasResponded && !isAuthor && (
             <div style={{ background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-lg)", padding: "1.75rem" }}>
               <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "var(--color-text)", marginBottom: "1.25rem" }}>{t("addAdvice")}</h3>
-              <ResponseForm caseId={caso.id} hasOptionC={!!caso.option_c} />
+              <ResponseForm caseId={caso.id} />
             </div>
           )}
 

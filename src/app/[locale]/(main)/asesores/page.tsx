@@ -1,31 +1,14 @@
 import Image from "next/image";
-import { sql } from "@/lib/db";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/lib/navigation";
 import { getInitials } from "@/lib/utils";
+import { getTopAdvisors } from "@/lib/actions/users";
 import type { CaseCategory } from "@/types";
 import type { Metadata } from "next";
 
-async function getTopAdvisors() {
-  const rows = await sql`
-    SELECT u.id, u.username, u.name, u.image_url,
-           rep.advice_count, rep.expertise_tags, rep.advisory_style,
-           ROUND(AVG(r.creator_rating)::numeric, 1) AS avg_rating,
-           COUNT(r.creator_rating)::int AS rated_count
-    FROM user_reputations rep
-    JOIN users u ON u.id = rep.user_id
-    LEFT JOIN responses r ON r.author_id = rep.user_id AND r.creator_rating IS NOT NULL
-    WHERE rep.advice_count >= 1 AND u.username IS NOT NULL
-    GROUP BY u.id, u.username, u.name, u.image_url, rep.advice_count, rep.expertise_tags, rep.advisory_style
-    ORDER BY AVG(r.creator_rating) DESC NULLS LAST, rep.advice_count DESC
-    LIMIT 20
-  `;
-  return rows;
-}
-
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("advisors");
-  return { title: `${t("title")} – Between Us App` };
+  return { title: `${t("title")} – Chatty Us` };
 }
 
 export default async function AsesoresPage() {
@@ -76,7 +59,12 @@ export default async function AsesoresPage() {
           >
             {advisors.map((advisor, i) => {
               const displayName = (advisor.name as string | null) ?? (advisor.username as string) ?? "Advisor";
-              const expertiseTags = (advisor.expertise_tags as CaseCategory[]) ?? [];
+              const rawTags = advisor.expertise_tags;
+              const expertiseTags: CaseCategory[] = Array.isArray(rawTags)
+                ? rawTags
+                : typeof rawTags === "string" && rawTags.length > 2
+                  ? (rawTags.replace(/^\{|\}$/g, "").split(",").filter(Boolean) as CaseCategory[])
+                  : [];
 
               return (
                 <Link

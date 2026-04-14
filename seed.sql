@@ -1,12 +1,12 @@
 -- ─────────────────────────────────────────────
--- Between Us App – Seed Data
+-- Chatty Us – Seed Data
 -- Run in Neon SQL Editor: https://console.neon.tech
 -- ─────────────────────────────────────────────
 
 -- ── AI Advisor Bot user (required for /api/cron/ai-respond) ─────────────────
 
 INSERT INTO users (id, email, name, username, bio) VALUES
-  ('ai-bot', 'ai@betweenus.app', 'Between Us IA', 'betweenusai',
+  ('ai-bot', 'ai@chattyus.com', 'Chatty Us IA', 'chattyusai',
    'Asistente de IA. Doy un primer consejo mientras la comunidad responde. / AI assistant providing an initial response while the community weighs in.')
 ON CONFLICT (id) DO NOTHING;
 

@@ -5,14 +5,14 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: {
-    default:  'Between Us App – Relationship decisions with clarity',
-    template: '%s | Between Us App',
+    default:  'Chatty Us – Relationship decisions with clarity',
+    template: '%s | Chatty Us',
   },
   description:
     'Relationship decision platform. Share your dilemma, receive structured advice, and learn which decisions work best.',
   openGraph: {
     type:     'website',
-    siteName: 'Between Us App',
+    siteName: 'Chatty Us',
   },
 }
 

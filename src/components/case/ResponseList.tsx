@@ -14,6 +14,7 @@ interface ResponseListProps {
   isAuthor: boolean;
   helpfulResponseIds: string[];
   currentUserId?: string;
+  locale?: string;
 }
 
 export function ResponseList({
@@ -21,7 +22,10 @@ export function ResponseList({
   isAuthor,
   helpfulResponseIds,
   currentUserId,
+  locale = "es",
 }: ResponseListProps) {
+  const t = useTranslations("response");
+
   if (responses.length === 0) {
     return (
       <div
@@ -35,7 +39,7 @@ export function ResponseList({
           fontSize: "0.9375rem",
         }}
       >
-        Aún no hay consejos. ¡Sé el primero en dar tu opinión!
+        {t("noResponses")}
       </div>
     );
   }
@@ -50,6 +54,7 @@ export function ResponseList({
           isHelpful={helpfulResponseIds.includes(response.id)}
           rank={index + 1}
           currentUserId={currentUserId}
+          locale={locale}
         />
       ))}
     </div>
@@ -64,13 +69,16 @@ function ResponseCard({
   isHelpful,
   rank,
   currentUserId,
+  locale = "es",
 }: {
   response: ResponseWithAuthor;
   isAuthor: boolean;
   isHelpful: boolean;
   rank: number;
   currentUserId?: string;
+  locale?: string;
 }) {
+  const t    = useTranslations("response");
   const tCat = useTranslations("categories");
   const [expanded, setExpanded] = useState(rank <= 3);
   const [showRatingForm, setShowRatingForm] = useState(false);
@@ -127,21 +135,6 @@ function ResponseCard({
           #{rank}
         </span>
 
-        {/* Option badge */}
-        <span
-          style={{
-            fontSize: "0.75rem",
-            fontWeight: 800,
-            padding: "0.25rem 0.625rem",
-            borderRadius: "999px",
-            background: "var(--color-primary-light)",
-            color: "var(--color-primary)",
-            flexShrink: 0,
-          }}
-        >
-          Opción {response.chosen_option}
-        </span>
-
         {/* Author */}
         <div
           style={{
@@ -192,7 +185,7 @@ function ResponseCard({
                   fontWeight: 500,
                 }}
               >
-                {response.author.advice_count} consejos
+                {t("advicesCount", { count: response.author.advice_count })}
               </span>
             )}
           </div>
@@ -234,7 +227,7 @@ function ResponseCard({
               flexShrink: 0,
             }}
           >
-            ★ Útil
+            ★ {t("helpfulBadge")}
           </span>
         )}
 
@@ -246,7 +239,7 @@ function ResponseCard({
             flexShrink: 0,
           }}
         >
-          {timeAgo(response.created_at)}
+          {timeAgo(response.created_at, locale)}
         </span>
         {expanded ? (
           <ChevronUp size={16} style={{ color: "var(--color-text-faint)", flexShrink: 0 }} />
@@ -290,7 +283,7 @@ function ResponseCard({
                   marginBottom: "0.25rem",
                 }}
               >
-                Experiencia propia
+                {t("pastExperienceLabel")}
               </p>
               <p
                 style={{
@@ -386,7 +379,7 @@ function ResponseCard({
                 }}
               >
                 <Star size={13} />
-                Calificar
+                {t("rate")}
               </button>
             )}
 
@@ -445,9 +438,13 @@ function RatingForm({
   responseId: string;
   onDone: () => void;
 }) {
+  const t = useTranslations("response");
+  const tCommon = useTranslations("common");
   const [selected, setSelected] = useState(0);
   const [hovered, setHovered] = useState(0);
   const [isPending, startTransition] = useTransition();
+
+  const ratingLabels: string[] = t.raw("ratingLabels") as string[];
 
   const handleSubmit = () => {
     if (!selected) return;
@@ -471,7 +468,7 @@ function RatingForm({
       }}
     >
       <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--color-text)" }}>
-        ¿Cómo de útil fue este consejo?
+        {t("ratingQuestion")}
       </p>
       <div style={{ display: "flex", gap: "0.375rem", alignItems: "center" }}>
         {[1, 2, 3, 4, 5].map((n) => (
@@ -501,7 +498,7 @@ function RatingForm({
         ))}
         {selected > 0 && (
           <span style={{ fontSize: "0.8125rem", color: "var(--color-text-muted)", marginLeft: "0.5rem" }}>
-            {["", "Muy malo", "Malo", "Regular", "Bueno", "Excelente"][selected]}
+            {ratingLabels[selected - 1]}
           </span>
         )}
       </div>
@@ -521,7 +518,7 @@ function RatingForm({
           alignSelf: "flex-start",
         }}
       >
-        {isPending ? "Guardando…" : "Guardar"}
+        {isPending ? t("ratingSaving") : tCommon("save")}
       </button>
     </div>
   );
@@ -536,6 +533,9 @@ function FlagForm({
   responseId: string;
   onDone: () => void;
 }) {
+  const t = useTranslations("response");
+  const tCommon = useTranslations("common");
+  const tWizard = useTranslations("wizard");
   const [reason, setReason] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -561,7 +561,7 @@ function FlagForm({
       }}
     >
       <p style={{ fontSize: "0.875rem", fontWeight: 600, color: "var(--color-text)" }}>
-        ¿Por qué reportas este consejo?
+        {t("flagReason")}
       </p>
       <select
         value={reason}
@@ -574,11 +574,11 @@ function FlagForm({
           color: "var(--color-text)",
         }}
       >
-        <option value="">Selecciona…</option>
-        <option value="harmful">Consejo dañino o peligroso</option>
-        <option value="abusive">Lenguaje abusivo</option>
-        <option value="spam">Spam o contenido irrelevante</option>
-        <option value="other">Otro</option>
+        <option value="">{tWizard("selectPlaceholder")}</option>
+        <option value="harmful">{t("flagReasonHarmful")}</option>
+        <option value="abusive">{t("flagReasonAbusive")}</option>
+        <option value="spam">{t("flagReasonSpam")}</option>
+        <option value="other">{t("flagReasonOther")}</option>
       </select>
       <div style={{ display: "flex", gap: "0.5rem", justifyContent: "flex-end" }}>
         <button
@@ -594,7 +594,7 @@ function FlagForm({
             cursor: "pointer",
           }}
         >
-          Cancelar
+          {tCommon("cancel")}
         </button>
         <button
           onClick={handleSubmit}
@@ -611,7 +611,7 @@ function FlagForm({
             opacity: !reason ? 0.5 : 1,
           }}
         >
-          {isPending ? "Reportando…" : "Reportar"}
+          {isPending ? t("flagReporting") : t("flagSubmit")}
         </button>
       </div>
     </div>

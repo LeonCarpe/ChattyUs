@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Between Us App",
+    "appName": "Chatty Us",
     "loading": "Cargando…",
     "error": "Error",
     "back": "Atrás",
@@ -56,7 +56,8 @@
     "filterOpen": "Abiertos",
     "filterResolved": "Resueltos",
     "filterAll": "Todos",
-    "empty": "No hay casos en esta categoría todavía."
+    "empty": "No hay casos en esta categoría todavía.",
+    "found": "{total, plural, one {# caso encontrado} other {# casos encontrados}}"
   },
   "case": {
     "options": "Opciones",
@@ -68,6 +69,10 @@
     "signIn": "Iniciar sesión",
     "outcomePromptTitle": "¿Qué decidiste al final?",
     "outcomePromptBody": "Comparte el resultado para cerrar el caso y mejorar las recomendaciones de la comunidad.",
+    "errorTitle": "Algo salió mal",
+    "errorBody": "No pudimos cargar este caso. Por favor, inténtalo de nuevo.",
+    "errorRetry": "Intentar de nuevo",
+    "errorViewCases": "Ver casos",
     "breadcrumbCases": "Casos",
     "newTitle": "Comparte tu caso",
     "newSubtitle": "Describe tu situación y las opciones que estás considerando. La comunidad te ayudará a tomar la mejor decisión.",
@@ -160,7 +165,18 @@
     "submitRating": "Enviar valoración",
     "successRate": "de acierto",
     "noResponses": "Sé el primero en dar tu consejo",
-    "optionChosen": "Opción {option}"
+    "optionChosen": "Opción {option}",
+    "advicesCount": "{count} consejos",
+    "ratingQuestion": "¿Cómo de útil fue este consejo?",
+    "ratingSaving": "Guardando…",
+    "ratingLabels": ["Muy malo", "Malo", "Regular", "Bueno", "Excelente"],
+    "flagReasonHarmful": "Consejo dañino o peligroso",
+    "flagReasonAbusive": "Lenguaje abusivo",
+    "flagReasonSpam": "Spam o contenido irrelevante",
+    "flagReasonOther": "Otro",
+    "flagReporting": "Reportando…",
+    "pastExperienceLabel": "Experiencia propia",
+    "helpfulBadge": "Útil"
   },
   "outcome": {
     "title": "Registrar resultado",

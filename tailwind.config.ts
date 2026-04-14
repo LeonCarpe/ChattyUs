@@ -7,19 +7,24 @@ const config: Config = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#d44060',
-          hover:   '#bc3554',
-          light:   '#fdf0f3',
+          DEFAULT: '#F0687C',
+          hover:   '#D9566A',
+          light:   '#FEF1F4',
         },
-        surface:  '#faf9f7',
+        secondary: {
+          DEFAULT: '#A893C8',
+          hover:   '#9480B5',
+          light:   '#F5F0FC',
+        },
+        surface:  '#fafaf9',
         card:     '#ffffff',
         border: {
-          DEFAULT: '#e8e4df',
-          strong:  '#d4cdc7',
+          DEFAULT: '#e8e4e8',
+          strong:  '#d4cdd4',
         },
         text: {
-          DEFAULT: '#1a1517',
-          muted:   '#6b5f68',
+          DEFAULT: '#1a1520',
+          muted:   '#6b5f72',
           faint:   '#9e9299',
         },
         success: {

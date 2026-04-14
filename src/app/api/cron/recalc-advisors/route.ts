@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
+import { isCronAuthorized } from "@/lib/cron-auth";
 
 export async function GET(request: Request) {
-  const authHeader = request.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isCronAuthorized(request)) {
     return new NextResponse("Unauthorized", { status: 401 });
   }
 

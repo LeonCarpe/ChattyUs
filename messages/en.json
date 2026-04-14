@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Between Us App",
+    "appName": "Chatty Us",
     "loading": "Loading…",
     "error": "Error",
     "back": "Back",
@@ -56,7 +56,8 @@
     "filterOpen": "Open",
     "filterResolved": "Resolved",
     "filterAll": "All",
-    "empty": "No cases in this category yet."
+    "empty": "No cases in this category yet.",
+    "found": "{total, plural, one {# case found} other {# cases found}}"
   },
   "case": {
     "options": "Options",
@@ -68,6 +69,10 @@
     "signIn": "Sign in",
     "outcomePromptTitle": "What did you decide in the end?",
     "outcomePromptBody": "Share the outcome to close the case and improve community recommendations.",
+    "errorTitle": "Something went wrong",
+    "errorBody": "We couldn't load this case. Please try again.",
+    "errorRetry": "Try again",
+    "errorViewCases": "View cases",
     "breadcrumbCases": "Cases",
     "newTitle": "Share your case",
     "newSubtitle": "Describe your situation and the options you are considering. The community will help you make the best decision.",
@@ -160,7 +165,18 @@
     "submitRating": "Submit rating",
     "successRate": "success rate",
     "noResponses": "Be the first to give your advice",
-    "optionChosen": "Option {option}"
+    "optionChosen": "Option {option}",
+    "advicesCount": "{count} advices",
+    "ratingQuestion": "How helpful was this advice?",
+    "ratingSaving": "Saving…",
+    "ratingLabels": ["Very bad", "Bad", "Average", "Good", "Excellent"],
+    "flagReasonHarmful": "Harmful or dangerous advice",
+    "flagReasonAbusive": "Abusive language",
+    "flagReasonSpam": "Spam or irrelevant content",
+    "flagReasonOther": "Other",
+    "flagReporting": "Reporting…",
+    "pastExperienceLabel": "Personal experience",
+    "helpfulBadge": "Helpful"
   },
   "outcome": {
     "title": "Record outcome",

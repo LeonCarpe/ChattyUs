@@ -96,7 +96,7 @@ async function StatsBar({ locale }: { locale: string }) {
           <Icon size={16} color={color ?? "var(--color-primary)"} />
           <div>
             <div style={{ fontSize: "1.25rem", fontWeight: 700, color: "var(--color-text)", lineHeight: 1.2 }}>
-              {value.toLocaleString(locale)}
+              {value.toLocaleString(locale === 'en' ? 'en-US' : 'es-ES')}
             </div>
             <div style={{ fontSize: "0.75rem", color: "var(--color-text-muted)" }}>{label}</div>
           </div>

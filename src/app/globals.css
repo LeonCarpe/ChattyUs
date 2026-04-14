@@ -4,17 +4,22 @@
 
 /* ─── Design Tokens ──────────────────────────── */
 :root {
-  --color-primary:        #d44060;
-  --color-primary-hover:  #bc3554;
-  --color-primary-light:  #fdf0f3;
+  /* ChattyUs brand: coral pink + lavender purple */
+  --color-primary:        #F0687C;
+  --color-primary-hover:  #D9566A;
+  --color-primary-light:  #FEF1F4;
 
-  --color-surface:        #faf9f7;
+  --color-secondary:      #A893C8;
+  --color-secondary-hover:#9480B5;
+  --color-secondary-light:#F5F0FC;
+
+  --color-surface:        #fafaf9;
   --color-card:           #ffffff;
-  --color-border:         #e8e4df;
-  --color-border-strong:  #d4cdc7;
+  --color-border:         #e8e4e8;
+  --color-border-strong:  #d4cdd4;
 
-  --color-text:           #1a1517;
-  --color-text-muted:     #6b5f68;
+  --color-text:           #1a1520;
+  --color-text-muted:     #6b5f72;
   --color-text-faint:     #9e9299;
 
   --color-success:        #3d8c5a;

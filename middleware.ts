@@ -6,7 +6,7 @@ import { routing } from '@/i18n/routing'
 const intlMiddleware = createMiddleware(routing)
 
 // Paths that require authentication (without locale prefix)
-const PROTECTED_PATHS = ['/casos/nuevo', '/mi-perfil']
+const PROTECTED_PATHS = ['/casos/nuevo']
 
 function isProtected(strippedPath: string): boolean {
   return PROTECTED_PATHS.some((p) => strippedPath.startsWith(p))
@@ -30,6 +30,24 @@ export async function middleware(request: NextRequest) {
       const loginUrl = new URL(`/${currentLocale}/iniciar-sesion`, request.url)
       loginUrl.searchParams.set('callbackUrl', pathname)
       return NextResponse.redirect(loginUrl)
+    }
+
+    // Redirect to onboarding if username is missing
+    if (!token.username && strippedPath !== '/finalizar-registro') {
+      return NextResponse.redirect(new URL(`/${currentLocale}/finalizar-registro`, request.url))
+    }
+  }
+
+  // Also check onboarding for any authenticated path (not just PROTECTED_PATHS)
+  // except for specifically exempted paths or api/auth
+  if (strippedPath !== '/finalizar-registro' && !strippedPath.startsWith('/api/auth')) {
+    const token = await getToken({
+      req:    request,
+      secret: process.env.NEXTAUTH_SECRET,
+    })
+    
+    if (token && !token.username) {
+      return NextResponse.redirect(new URL(`/${currentLocale}/finalizar-registro`, request.url))
     }
   }
 
