@@ -15,11 +15,11 @@ import { timeAgo, getInitials, getSpotsLeft } from "@/lib/utils";
 import type { Metadata } from "next";
 
 interface Props {
-  params: Promise<{ locale: string; id: string }>;
+  params: { locale: string; id: string };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
+  const { id } = params;
   const caso = await getCaseById(id);
   if (!caso) return { title: "Case not found" };
   return {
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CasoPage({ params }: Props) {
-  const { locale, id } = await params;
+  const { locale, id } = params;
   const [caso, session] = await Promise.all([getCaseById(id), getServerSession(authOptions)]);
 
   if (!caso) notFound();
@@ -39,17 +39,17 @@ export default async function CasoPage({ params }: Props) {
     session?.user?.id ? isBookmarked(id) : Promise.resolve(false),
   ]);
 
-  const t       = await getTranslations("case");
+  const t = await getTranslations("case");
   const tCommon = await getTranslations("common");
-  const tCat    = await getTranslations("categories");
-  const tRel    = await getTranslations("relationships");
-  const tOut    = await getTranslations("outcomes");
+  const tCat = await getTranslations("categories");
+  const tRel = await getTranslations("relationships");
+  const tOut = await getTranslations("outcomes");
 
-  const userId       = session?.user?.id;
-  const isAuthor     = currentUser?.id === caso.author_id;
+  const userId = session?.user?.id;
+  const isAuthor = currentUser?.id === caso.author_id;
   const hasResponded = caso.responses.some((r: any) => r.author_id === currentUser?.id);
-  const isFull     = caso.response_count >= caso.response_cap;
-  const spotsLeft  = getSpotsLeft(caso.response_cap, caso.response_count);
+  const isFull = caso.response_count >= caso.response_cap;
+  const spotsLeft = getSpotsLeft(caso.response_cap, caso.response_count);
   const isResolved = caso.status === "RESOLVED";
 
   const displayName = caso.is_anonymous
@@ -57,7 +57,7 @@ export default async function CasoPage({ params }: Props) {
     : (caso.author?.name ?? caso.author?.username ?? "User");
 
   const statusLabels: Record<string, string> = {
-    OPEN:     t("statusOpen"),
+    OPEN: t("statusOpen"),
     RESOLVED: t("statusResolved"),
     ARCHIVED: t("statusArchived"),
   };
@@ -204,7 +204,7 @@ export default async function CasoPage({ params }: Props) {
 
 function StatusBadge({ status, label }: { status: string; label: string }) {
   const colors: Record<string, { bg: string; text: string }> = {
-    OPEN:     { bg: "var(--color-open-bg)",     text: "var(--color-open)"     },
+    OPEN: { bg: "var(--color-open-bg)", text: "var(--color-open)" },
     RESOLVED: { bg: "var(--color-resolved-bg)", text: "var(--color-resolved)" },
     ARCHIVED: { bg: "var(--color-archived-bg)", text: "var(--color-archived)" },
   };

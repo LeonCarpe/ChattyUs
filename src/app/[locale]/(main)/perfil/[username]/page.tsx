@@ -10,11 +10,11 @@ import type { Metadata } from "next";
 import type { CaseCategory } from "@/types";
 
 interface Props {
-  params: Promise<{ locale: string; username: string }>;
+  params: { locale: string; username: string };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { username } = await params;
+  const { username } = params;
   const user = await getUserByUsername(username);
   if (!user) return { title: "Profile not found" };
   return {
@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function PerfilPage({ params }: Props) {
-  const { locale, username } = await params;
+  const { locale, username } = params;
   const user = await getUserByUsername(username);
   if (!user) notFound();
 
-  const t    = await getTranslations("profile");
+  const t = await getTranslations("profile");
   const tCat = await getTranslations("categories");
 
   const recentResponses = await sql`
@@ -52,9 +52,9 @@ export default async function PerfilPage({ params }: Props) {
       : [];
 
   const styleLabel =
-    rep?.advisory_style === "DIRECT"     ? t("styleDirect") :
-    rep?.advisory_style === "EMPATHETIC" ? t("styleEmpathetic") :
-    rep?.advisory_style === "ANALYTICAL" ? t("styleAnalytical") : null;
+    rep?.advisory_style === "DIRECT" ? t("styleDirect") :
+      rep?.advisory_style === "EMPATHETIC" ? t("styleEmpathetic") :
+        rep?.advisory_style === "ANALYTICAL" ? t("styleAnalytical") : null;
 
   return (
     <div style={{ padding: "2.5rem 0 5rem" }}>

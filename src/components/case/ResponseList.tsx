@@ -298,7 +298,7 @@ function ResponseCard({
           )}
 
           {/* Expertise tags */}
-          {response.author && response.author.expertise_tags && response.author.expertise_tags.length > 0 && (
+          {response.author && Array.isArray(response.author.expertise_tags) && response.author.expertise_tags.length > 0 && (
             <div
               style={{
                 display: "flex",

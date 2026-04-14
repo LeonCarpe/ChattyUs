@@ -163,16 +163,18 @@ export async function getCaseById(id: string) {
     sql`
       SELECT r.id, r.case_id, r.author_id, r.chosen_option, r.reasoning, r.past_experience,
              r.quality_score, r.creator_rating, r.is_flagged, r.created_at, r.updated_at,
+             r.helpfulness, r.clarity, r.relevance,
              u.id AS u_id, u.username, u.name AS u_name, u.image_url,
              rep.success_rate, rep.advice_count, rep.expertise_tags, rep.advisory_style,
              COUNT(rv.response_id)::int AS vote_count
       FROM responses r
       LEFT JOIN users u              ON r.author_id = u.id
       LEFT JOIN user_reputations rep ON rep.user_id  = r.author_id
-      LEFT JOIN response_votes rv    ON rv.response_id = r.id
+      LEFT JOIN response_votes rv    ON rv.response_id = r.id AND rv.vote_type = 'quality'
       WHERE r.case_id = ${id} AND r.is_flagged = false
       GROUP BY r.id, r.case_id, r.author_id, r.chosen_option, r.reasoning, r.past_experience,
                r.quality_score, r.creator_rating, r.is_flagged, r.created_at, r.updated_at,
+               r.helpfulness, r.clarity, r.relevance,
                u.id, u.username, u.name, u.image_url,
                rep.success_rate, rep.advice_count, rep.expertise_tags, rep.advisory_style
       ORDER BY r.quality_score DESC
@@ -242,7 +244,7 @@ export async function getCaseById(id: string) {
         image_url: r.image_url,
         success_rate: r.success_rate ?? 0,
         advice_count: r.advice_count ?? 0,
-        expertise_tags: r.expertise_tags ?? [],
+        expertise_tags: Array.isArray(r.expertise_tags) ? r.expertise_tags : [],
         advisory_style: r.advisory_style ?? null,
       } : null,
     })),

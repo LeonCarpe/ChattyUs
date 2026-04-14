@@ -8,7 +8,7 @@ import { sql } from "@/lib/db";
 import type { Locale } from "@/types";
 
 interface PageProps {
-  params: Promise<{ locale: string }>;
+  params: { locale: string };
 }
 
 async function getStats(language: Locale) {
@@ -18,9 +18,9 @@ async function getStats(language: Locale) {
     sql`SELECT COUNT(DISTINCT r.author_id)::int AS cnt FROM responses r JOIN cases c ON c.id = r.case_id WHERE r.author_id IS NOT NULL AND c.language = ${language}`,
   ]);
   return {
-    totalCases:    (totalRow[0]?.cnt    as number) ?? 0,
-    resolvedCases: (resolvedRow[0]?.cnt  as number) ?? 0,
-    totalAdvisors: (advisorsRow[0]?.cnt  as number) ?? 0,
+    totalCases: (totalRow[0]?.cnt as number) ?? 0,
+    resolvedCases: (resolvedRow[0]?.cnt as number) ?? 0,
+    totalAdvisors: (advisorsRow[0]?.cnt as number) ?? 0,
   };
 }
 
@@ -88,9 +88,9 @@ async function StatsBar({ locale }: { locale: string }) {
   return (
     <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", justifyContent: "center", marginBottom: "3rem" }}>
       {[
-        { icon: TrendingUp,   label: t("statsTotalCases"),    value: stats.totalCases },
+        { icon: TrendingUp, label: t("statsTotalCases"), value: stats.totalCases },
         { icon: CheckCircle2, label: t("statsResolvedCases"), value: stats.resolvedCases, color: "var(--color-resolved)" },
-        { icon: Users,        label: t("statsActiveAdvisors"), value: stats.totalAdvisors },
+        { icon: Users, label: t("statsActiveAdvisors"), value: stats.totalAdvisors },
       ].map(({ icon: Icon, label, value, color }) => (
         <div key={label} style={{ display: "flex", alignItems: "center", gap: "0.625rem", background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-lg)", padding: "0.75rem 1.25rem" }}>
           <Icon size={16} color={color ?? "var(--color-primary)"} />
@@ -107,7 +107,7 @@ async function StatsBar({ locale }: { locale: string }) {
 }
 
 export default async function HomePage({ params }: PageProps) {
-  const { locale } = await params;
+  const { locale } = params;
   const t = await getTranslations("home");
 
   return (
@@ -148,7 +148,7 @@ export default async function HomePage({ params }: PageProps) {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "1.5rem", maxWidth: "900px", marginInline: "auto" }}>
             {(["01", "02", "03", "04"] as const).map((step, i) => {
               const titles = [t("step1Title"), t("step2Title"), t("step3Title"), t("step4Title")];
-              const descs  = [t("step1Desc"),  t("step2Desc"),  t("step3Desc"),  t("step4Desc")];
+              const descs = [t("step1Desc"), t("step2Desc"), t("step3Desc"), t("step4Desc")];
               return (
                 <div key={step} style={{ display: "flex", flexDirection: "column", gap: "0.625rem" }}>
                   <div style={{ fontSize: "0.75rem", fontWeight: 700, color: "var(--color-primary)", letterSpacing: "0.06em" }}>{step}</div>

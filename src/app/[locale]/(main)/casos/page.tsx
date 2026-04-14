@@ -7,8 +7,8 @@ import { CaseCard } from "@/components/case/CaseCard";
 import type { CaseCategory, Locale } from "@/types";
 
 interface PageProps {
-  params:       Promise<{ locale: string }>;
-  searchParams: Promise<{ category?: string; filter?: string; page?: string }>;
+  params: { locale: string };
+  searchParams: { category?: string; filter?: string; page?: string };
 }
 
 async function CasesList({
@@ -76,12 +76,12 @@ async function CasesList({
 }
 
 export default async function CasosPage({ params, searchParams }: PageProps) {
-  const { locale } = await params;
-  const sp         = await searchParams;
-  const t          = await getTranslations("cases");
-  const category   = sp.category as CaseCategory | undefined;
+  const { locale } = params;
+  const sp = searchParams;
+  const t = await getTranslations("cases");
+  const category = sp.category as CaseCategory | undefined;
   const isResolved = sp.filter === "resolved";
-  const page       = parseInt(sp.page ?? "1", 10);
+  const page = parseInt(sp.page ?? "1", 10);
 
   // Category labels from translations
   const CATEGORIES: CaseCategory[] = ["COMMUNICATION", "JEALOUSY", "TRUST", "BREAKUP", "INFIDELITY", "DISTANCE", "FAMILY", "INTIMACY", "OTHER"];
@@ -115,8 +115,8 @@ export default async function CasosPage({ params, searchParams }: PageProps) {
           {/* Status toggle */}
           <div style={{ display: "flex", background: "var(--color-card)", border: "1px solid var(--color-border)", borderRadius: "var(--radius-md)", padding: "0.25rem", gap: "0.25rem", marginRight: "0.5rem" }}>
             {[
-              { label: t("filterOpen"),     resolved: false },
-              { label: t("filterResolved"), resolved: true  },
+              { label: t("filterOpen"), resolved: false },
+              { label: t("filterResolved"), resolved: true },
             ].map(({ label, resolved }) => (
               <Link
                 key={label}
