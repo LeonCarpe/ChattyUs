@@ -1,3 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" role="img" aria-label="chattyUS">
-  <text x="8" y="66" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="64" fill="#1a1714">chatty<tspan fill="#b4432a">US</tspan></text>
+  <rect width="320" height="96" rx="16" fill="#1a1714"/>
+  <text x="20" y="66" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="60" fill="#f5f0e6">chatty</text>
+  <text x="194" y="66" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="60" fill="#b4432a">US</text>
 </svg>
