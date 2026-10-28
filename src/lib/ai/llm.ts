@@ -21,7 +21,7 @@ export async function generateReply(
   turns: readonly ChatTurn[],
 ): Promise<string> {
   const completion = await client.chat.completions.create({
-    model: process.env.LLM_MODEL ?? DEFAULT_MODEL,
+    model: process.env.LLM_MODEL || DEFAULT_MODEL,
     max_tokens: MAX_OUTPUT_TOKENS,
     messages: [{ role: "system", content: systemPrompt }, ...turns],
   });
