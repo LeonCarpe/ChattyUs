@@ -1,0 +1,45 @@
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap");
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+}
+
+:root {
+  --color-paper: #f5f0e6;
+  --color-ink: #1a1714;
+  --color-muted: #6b6258;
+  --color-rule: #d9cfbf;
+  --color-accent: #b4432a;
+  --color-alarm: #9b1c1c;
+  --color-alarm-soft: #f8e1dc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-paper: #171411;
+    --color-ink: #efe8dc;
+    --color-muted: #a39a8c;
+    --color-rule: #3a332b;
+    --color-accent: #e0785f;
+    --color-alarm: #f08a8a;
+    --color-alarm-soft: #3a1f1f;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-paper: #171411;
+  --color-ink: #efe8dc;
+  --color-muted: #a39a8c;
+  --color-rule: #3a332b;
+  --color-accent: #e0785f;
+  --color-alarm: #f08a8a;
+  --color-alarm-soft: #3a1f1f;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
