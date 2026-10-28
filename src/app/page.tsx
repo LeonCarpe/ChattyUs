@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { CHARACTERS } from "@/lib/characters/registry";
+import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteLogo } from "@/components/site-logo";
 
 const CHARACTER_COUNT_LABEL = String(CHARACTERS.length).padStart(2, "0");
 
@@ -9,12 +10,7 @@ export default function HomePage() {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-[var(--color-rule)] bg-[var(--color-paper)]/95 backdrop-blur-md">
         <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 md:px-12">
-          <Link
-            href="/"
-            className="font-serif text-3xl italic tracking-tight text-[var(--color-ink)] transition-opacity hover:opacity-80"
-          >
-            chattyUS
-          </Link>
+          <SiteLogo />
           <span className="hidden text-[10px] uppercase tracking-widest text-[var(--color-muted)] lg:inline">
             Diálogos con la historia
           </span>
@@ -52,11 +48,18 @@ export default function HomePage() {
                 href={`/personaje/${character.slug}`}
                 className="group -mx-2 block px-2 py-8 transition-colors duration-300 hover:bg-[var(--color-rule)]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] md:py-10"
               >
-                <div className="flex flex-col gap-4 md:flex-row md:items-baseline md:justify-between md:gap-8">
-                  <div className="flex items-baseline gap-6 md:gap-10">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8">
+                  <div className="flex items-center gap-6 md:gap-10">
                     <span className="font-serif text-2xl font-light text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-accent)] md:text-3xl">
                       {String(index + 1).padStart(2, "0")}
                     </span>
+                    <img
+                      src={`/personajes/${character.slug}.jpg`}
+                      alt=""
+                      width={96}
+                      height={96}
+                      className="hidden h-24 w-24 shrink-0 rounded-lg object-cover sm:block"
+                    />
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-baseline gap-x-3">
                         <h2 className="font-serif text-2xl font-normal text-[var(--color-ink)] underline-offset-8 decoration-1 group-hover:underline md:text-3xl lg:text-4xl">
@@ -91,8 +94,8 @@ export default function HomePage() {
             </h3>
           </div>
           <p className="text-sm font-light leading-relaxed text-[var(--color-muted)] md:col-span-8">
-            Cada personaje es una recreación con IA basada en fuentes históricas y obras publicadas. No es la persona
-            real y puede contener errores.
+            Cada personaje es una recreación con IA basada en fuentes históricas y obras publicadas. Las ilustraciones
+            están generadas por IA y no son retratos reales. No es la persona real y puede contener errores.
           </p>
         </section>
       </main>

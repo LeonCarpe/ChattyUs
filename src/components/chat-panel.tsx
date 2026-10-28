@@ -1,7 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import type { ChatTurn } from "@/lib/chat/types";
+
+// Turns *texto* into italics (titles of works). Plain text stays plain.
+// Rendered as React nodes, never as HTML.
+function renderEmphasis(text: string): ReactNode[] {
+  return text.split(/(\*[^*\n]+\*)/g).map((part, index) =>
+    part.length > 2 && part.startsWith("*") && part.endsWith("*") ? (
+      <em key={index}>{part.slice(1, -1)}</em>
+    ) : (
+      part
+    ),
+  );
+}
 
 interface ChatReply {
   readonly reply: string;
@@ -78,7 +90,7 @@ export function ChatPanel({ characterSlug, characterName, greeting }: ChatPanelP
                 : "max-w-[92%] whitespace-pre-wrap border-l-2 border-[var(--color-accent)] pl-5 font-serif text-xl leading-relaxed text-[var(--color-ink)]"
             }
           >
-            {turn.content}
+            {renderEmphasis(turn.content)}
           </li>
         ))}
         {isPending && (

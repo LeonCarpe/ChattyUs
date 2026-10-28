@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteLogo } from "@/components/site-logo";
 
 export const metadata: Metadata = {
   title: "Privacidad",
@@ -12,9 +13,7 @@ export default function PrivacyPage() {
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-[var(--color-rule)]">
         <div className="mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-6 md:px-12">
-          <Link href="/" className="font-serif text-3xl italic tracking-tight text-[var(--color-ink)]">
-            chattyUS
-          </Link>
+          <SiteLogo />
           <Link href="/" className="text-xs uppercase tracking-widest text-[var(--color-muted)] hover:text-[var(--color-ink)]">
             ← Inicio
           </Link>
