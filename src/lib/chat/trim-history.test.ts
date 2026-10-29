@@ -1,8 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { trimHistory } from "./trim-history";
+import { MAX_HISTORY_TURNS, trimHistory } from "./trim-history";
+import { MAX_REQUEST_TURNS } from "./limits";
 import type { ChatTurn } from "./types";
 
 describe("trimHistory", () => {
+  it("keeps long conversations within the API request limit", () => {
+    const turns: ChatTurn[] = Array.from({ length: 41 }, (_, index) => ({
+      role: index % 2 === 0 ? "user" : "assistant",
+      content: String(index),
+    }));
+
+    const trimmed = trimHistory(turns);
+
+    expect(MAX_HISTORY_TURNS).toBeLessThanOrEqual(MAX_REQUEST_TURNS);
+    expect(trimmed.length).toBeLessThanOrEqual(MAX_REQUEST_TURNS);
+    expect(trimmed.at(-1)).toEqual(turns.at(-1));
+  });
+
   it("keeps only the last turns", () => {
     const turns: ChatTurn[] = [
       { role: "user", content: "1" },

@@ -1,4 +1,5 @@
 import { CHARACTERS } from "@/lib/characters/registry";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteLogo } from "@/components/site-logo";
@@ -53,7 +54,7 @@ export default function HomePage() {
                     <span className="font-serif text-2xl font-light text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-accent)] md:text-3xl">
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <img
+                    <Image
                       src={`/personajes/${character.slug}.jpg`}
                       alt=""
                       width={96}

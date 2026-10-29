@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CHARACTERS, getCharacter } from "@/lib/characters/registry";
@@ -13,6 +15,21 @@ export const dynamicParams = false;
 
 export function generateStaticParams(): { slug: string }[] {
   return CHARACTERS.map((character) => ({ slug: character.slug }));
+}
+
+export async function generateMetadata({ params }: CharacterPageProps): Promise<Metadata> {
+  const character = getCharacter((await params).slug);
+  if (!character) {
+    return {};
+  }
+  const description = `Conversa con ${character.name}. ${character.summary}`;
+  const path = `/personaje/${character.slug}`;
+  return {
+    title: character.name,
+    description,
+    alternates: { canonical: path },
+    openGraph: { title: character.name, description, url: path, images: [`/personajes/${character.slug}.jpg`] },
+  };
 }
 
 export default async function CharacterPage({ params }: CharacterPageProps) {
@@ -39,11 +56,12 @@ export default async function CharacterPage({ params }: CharacterPageProps) {
       <main className="mx-auto flex w-full max-w-3xl flex-grow flex-col gap-12 px-6 py-12 md:px-12 md:py-20">
         <header className="flex flex-col gap-6 border-b border-[var(--color-rule)] pb-10 md:flex-row md:items-end md:gap-10">
           <div className="flex flex-col items-start gap-2">
-            <img
+            <Image
               src={`/personajes/${character.slug}.jpg`}
               alt=""
               width={224}
               height={224}
+              priority
               className="h-56 w-56 rounded-xl object-cover"
             />
             <span className="max-w-56 text-[10px] uppercase tracking-widest text-[var(--color-muted)]">
