@@ -57,8 +57,8 @@ export default function HomePage() {
                     <Image
                       src={`/personajes/${character.slug}.jpg`}
                       alt=""
-                      width={96}
-                      height={96}
+                      width={224}
+                      height={224}
                       priority
                       quality={90}
                       className="hidden h-24 w-24 shrink-0 rounded-lg object-cover sm:block"
