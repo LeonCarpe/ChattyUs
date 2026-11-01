@@ -59,6 +59,7 @@ export default function HomePage() {
                       alt=""
                       width={96}
                       height={96}
+                      priority
                       className="hidden h-24 w-24 shrink-0 rounded-lg object-cover sm:block"
                     />
                     <div className="space-y-1.5">
