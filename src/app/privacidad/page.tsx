@@ -21,11 +21,6 @@ export default function PrivacyPage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-grow flex-col gap-10 px-6 py-12 md:px-12 md:py-20">
-        <p className="border-l-4 border-[var(--color-alarm)] bg-[var(--color-alarm-soft)] p-4 text-sm text-[var(--color-ink)]">
-          BORRADOR pendiente de revisión por un profesional. Los datos entre corchetes deben completarse antes de
-          publicar.
-        </p>
-
         <header className="border-b border-[var(--color-rule)] pb-8">
           <h1 className="font-serif text-5xl leading-tight text-[var(--color-ink)]">Privacidad</h1>
         </header>

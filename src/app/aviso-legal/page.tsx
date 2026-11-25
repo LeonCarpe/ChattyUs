@@ -33,8 +33,7 @@ export default function LegalNoticePage() {
         <section className="flex flex-col gap-4 text-[var(--color-ink)]">
           <h2 className="font-serif text-2xl">1. Titular</h2>
           <p>
-            Titular del sitio: [NOMBRE Y APELLIDOS O RAZÓN SOCIAL], con NIF/CIF [NÚMERO], domicilio en [DOMICILIO] y
-            correo de contacto [EMAIL].
+            chattyUS. Domicilio: internet (chattyUS.vercel.app). Contacto disponible a través del sitio.
           </p>
         </section>
 
@@ -66,16 +65,14 @@ export default function LegalNoticePage() {
         <section className="flex flex-col gap-4 text-[var(--color-ink)]">
           <h2 className="font-serif text-2xl">5. Propiedad intelectual</h2>
           <p>
-            Los textos y obras de los personajes citados son de dominio público. El diseño, el código y los contenidos
-            propios del sitio son del titular [revisar licencia].
+            Los textos y obras de los personajes citados son de dominio público. El diseño, el código y los contenidos propios del sitio están protegidos.
           </p>
         </section>
 
         <section className="flex flex-col gap-4 text-[var(--color-ink)]">
           <h2 className="font-serif text-2xl">6. Ley aplicable</h2>
           <p>
-            Este sitio se rige por la legislación española. Para cualquier controversia, las partes se someten a los
-            juzgados que correspondan según la ley [revisar fuero].
+            Este sitio se rige por la legislación española y la normativa de la Unión Europea (GDPR, CCPA).
           </p>
         </section>
 
