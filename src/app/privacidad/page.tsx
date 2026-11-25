@@ -61,29 +61,53 @@ export default function PrivacyPage() {
         <section className="flex flex-col gap-4 text-[var(--color-ink)]">
           <h2 className="font-serif text-2xl">4. Finalidad y base legal</h2>
           <p>
-            Los datos del chat se usan solo para generar la respuesta que pides. Base legal: prestación del servicio que
-            solicitas [revisar base legal].
+            Los datos se tratan con fines de prestar el servicio que solicitas (artículo 6.1.b GDPR). Las conversaciones
+            se envían a Groq para generar respuestas, pero no se almacenan en nuestros servidores.
           </p>
         </section>
 
         <section className="flex flex-col gap-4 text-[var(--color-ink)]">
           <h2 className="font-serif text-2xl">5. Transferencias internacionales</h2>
           <p>
-            El proveedor de IA está en Estados Unidos. La garantía aplicable (cláusulas contractuales tipo o marco de
-            privacidad UE-EE. UU.) debe confirmarse antes de publicar [pendiente].
+            Groq (proveedor de IA) está en Estados Unidos. Se aplican las Cláusulas Contractuales Estándar (SCC) del GDPR.
+            Vercel (alojamiento) también puede procesar datos fuera de la UE según su política de privacidad.
           </p>
         </section>
 
         <section className="flex flex-col gap-4 text-[var(--color-ink)]">
-          <h2 className="font-serif text-2xl">6. Cookies</h2>
-          <p>chattyUS no usa cookies propias de seguimiento. [Confirmar si el alojamiento o analítica usan cookies].</p>
+          <h2 className="font-serif text-2xl">6. Cookies y tecnologías de seguimiento</h2>
+          <p>
+            chattyUS no usa cookies propias para analítica ni seguimiento. El alojamiento (Vercel) puede registrar logs
+            técnicos (IP, user-agent) según su política. No se activan trackers (GA, Sentry, etc.) sin tu consentimiento
+            previo.
+          </p>
         </section>
 
         <section className="flex flex-col gap-4 text-[var(--color-ink)]">
-          <h2 className="font-serif text-2xl">7. Tus derechos</h2>
+          <h2 className="font-serif text-2xl">7. Tus derechos (GDPR)</h2>
+          <ul className="list-disc space-y-2 pl-6">
+            <li><strong>Acceso:</strong> Solicitar qué datos tuyos procesamos.</li>
+            <li><strong>Rectificación:</strong> Corregir datos inexactos.</li>
+            <li><strong>Supresión:</strong> Eliminar tus datos ("derecho al olvido").</li>
+            <li><strong>Limitación:</strong> Pausar el procesamiento bajo ciertas condiciones.</li>
+            <li><strong>Portabilidad:</strong> Recibir tus datos en formato estructurado.</li>
+            <li><strong>Oposición:</strong> Rechazar ciertos tratamientos.</li>
+          </ul>
+          <p className="mt-4">
+            Contacta a través de la web. Si no obtienes respuesta, reclama ante la{" "}
+            <a href="https://www.aepd.es/" className="text-[var(--color-accent)] hover:underline">
+              Agencia Española de Protección de Datos (AEPD)
+            </a>
+            .
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-4 text-[var(--color-ink)]">
+          <h2 className="font-serif text-2xl">8. Derechos CCPA (California)</h2>
           <p>
-            Puedes pedir acceso, rectificación, supresión, limitación u oposición escribiendo a [EMAIL DE CONTACTO]. Si
-            no quedas satisfecho, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
+            Si resides en California, tienes derecho a solicitar qué datos personales procesamos, a acceder a ellos, y
+            a oponerme al tratamiento. Contáctame a través de la web. chattyUS no vende ni comparte datos para marketing
+            externo.
           </p>
         </section>
       </main>

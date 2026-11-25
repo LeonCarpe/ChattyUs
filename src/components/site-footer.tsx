@@ -17,6 +17,9 @@ export function SiteFooter() {
           <Link href="/privacidad" className="transition-colors hover:text-[var(--color-ink)]">
             Privacidad
           </Link>
+          <Link href="/terminos" className="transition-colors hover:text-[var(--color-ink)]">
+            Términos
+          </Link>
         </nav>
       </div>
     </footer>
